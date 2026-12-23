@@ -3442,9 +3442,9 @@ impl GitPanel {
                 .all(|target| target.scope == DiscardScope::Unstaged)
                 && tracked.iter().any(DiscardTarget::keeps_staged_changes)
             {
-                "unstaged changes"
+                "未暂存的更改"
             } else {
-                "changes"
+                "更改"
             };
 
             let prompt = if skip_prompt {
@@ -3460,10 +3460,7 @@ impl GitPanel {
                 } else if is_trashed {
                     ("移到废纸篓：".to_string(), "移到废纸篓")
                 } else {
-                    (
-                        format!("Are you sure you want to discard {changes} to "),
-                        "丢弃更改",
-                    )
+                    (format!("确定要丢弃以下文件的{changes}："), "丢弃更改")
                 };
 
                 Some(window.prompt(
@@ -3488,17 +3485,16 @@ impl GitPanel {
             } else {
                 let (message, confirm_text) = match (tracked.len(), untracked.len()) {
                     (0, 0) => return Some(()),
-                    (tracked_count, 0) => (
-                        format!("Discard {changes} to {tracked_count} files?"),
-                        "丢弃",
-                    ),
+                    (tracked_count, 0) => {
+                        (format!("丢弃 {tracked_count} 个文件的{changes}？"), "丢弃")
+                    }
                     (0, untracked_count) => (
                         format!("将 {untracked_count} 个文件移到废纸篓？"),
                         "移到废纸篓",
                     ),
                     (tracked_count, untracked_count) => (
                         format!(
-                            "Discard {changes} to {tracked_count} files and trash {untracked_count} files?"
+                            "丢弃 {tracked_count} 个文件的{changes}，并将 {untracked_count} 个文件移到废纸篓？"
                         ),
                         "丢弃并移到废纸篓",
                     ),
@@ -10629,7 +10625,7 @@ impl RenderOnce for PanelRepoFooter {
                         .collect::<String>()
                 })
             })
-            .unwrap_or_else(|| " (no branch)".to_owned());
+            .unwrap_or_else(|| "（无分支）".to_owned());
         let show_separator = self.branch.is_some() || self.head_commit.is_some();
 
         let active_repo_name = self.active_repository.clone();

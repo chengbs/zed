@@ -161,9 +161,11 @@ class Translations:
         if (relative, literal.value) in COMPARED:
             return True
         if literal.value in self.files.get(relative, {}):
+            # In `.map_err(|_| "...")` the pipe closes the closure's parameters, not a pattern.
+            in_closure = bool(literal.context) and literal.context[0][1] == ".map_err"
             return (
                 literal.next not in ("=>", "==", "!=", "|")
-                and literal.previous not in ("==", "!=", "|")
+                and (literal.previous not in ("==", "!=", "|") or in_closure)
                 and not any(entry[1] in OPAQUE for entry in literal.context)
             )
         return is_ui_literal(literal)

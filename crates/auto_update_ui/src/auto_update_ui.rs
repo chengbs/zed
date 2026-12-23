@@ -70,7 +70,7 @@ fn notify_release_notes_failed_to_show(
 
     impl WorkspaceError for ReleaseNotesError {
         fn primary_message(&self) -> SharedString {
-            "Couldn't load release notes".into()
+            "无法加载发行说明".into()
         }
         fn severity(&self) -> ErrorSeverity {
             ErrorSeverity::Error

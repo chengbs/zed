@@ -481,7 +481,7 @@ pub(crate) fn blame_entry_timestamp(
 ) -> String {
     match blame_entry.author_offset_date_time() {
         Ok(timestamp) => crate::git_timestamp::format_git_date(timestamp, style, cx),
-        Err(_) => "Error parsing date".to_string(),
+        Err(_) => "日期解析出错".to_string(),
     }
 }
 

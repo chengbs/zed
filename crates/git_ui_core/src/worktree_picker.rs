@@ -1627,7 +1627,7 @@ impl PickerDelegate for WorktreePickerDelegate {
         let create_named_disabled_reason: Option<String> = if self.has_multiple_repositories {
             Some("无法在包含多个仓库的项目中创建命名工作树".into())
         } else if has_named_worktree {
-            Some("A worktree with this name already exists".into())
+            Some("已存在同名的工作树".into())
         } else {
             None
         };

@@ -88,7 +88,12 @@ pub fn toggle_screen_sharing(
         }
         Err(e) => Task::ready(Err(e)),
     };
-    toggle_screen_sharing.detach_and_prompt_err("共享屏幕失败", window, cx, |e, _, _| Some(format!("{:?}\n\nPlease check that you have given Zed permissions to record your screen in Settings.", e)));
+    toggle_screen_sharing.detach_and_prompt_err("共享屏幕失败", window, cx, |e, _, _| {
+        Some(format!(
+            "{:?}\n\n请检查是否已在“设置”中授予 Zed 屏幕录制权限。",
+            e
+        ))
+    });
 }
 
 pub fn toggle_mute(cx: &mut App) {

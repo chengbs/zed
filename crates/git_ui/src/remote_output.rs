@@ -180,13 +180,13 @@ pub fn format_output(action: &RemoteAction, output: RemoteCommandOutput) -> Succ
                 let files_changed = get_changes(&output).log_err();
                 let message = if let Some(files_changed) = files_changed {
                     format!(
-                        "Received {} file change{} from {}",
+                        "已从 {2} 接收 {0} 个文件更改{1:.0}",
                         files_changed,
                         if files_changed == 1 { "" } else { "s" },
                         remote_ref.name
                     )
                 } else {
-                    format!("Fast forwarded from {}", remote_ref.name)
+                    format!("已从 {} 快进", remote_ref.name)
                 };
                 SuccessMessage {
                     message,
@@ -196,13 +196,13 @@ pub fn format_output(action: &RemoteAction, output: RemoteCommandOutput) -> Succ
                 let files_changed = get_changes(&output).log_err();
                 let message = if let Some(files_changed) = files_changed {
                     format!(
-                        "Merged {} file change{} from {}",
+                        "已从 {2} 合并 {0} 个文件更改{1:.0}",
                         files_changed,
                         if files_changed == 1 { "" } else { "s" },
                         remote_ref.name
                     )
                 } else {
-                    format!("Merged from {}", remote_ref.name)
+                    format!("已从 {} 合并", remote_ref.name)
                 };
                 SuccessMessage {
                     message,

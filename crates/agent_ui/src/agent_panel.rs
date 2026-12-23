@@ -4972,10 +4972,7 @@ impl agent::SiblingThreadHost for AgentPanelSiblingHost {
                 // the result may not reflect every source worktree's state.
                 if created.consolidated_worktrees {
                     worktree_warning = Some(
-                        "The project contained multiple worktrees backed by the same git \
-                         repository, so they were consolidated into a single new worktree. \
-                         The new thread's worktree is based on one of them and may not \
-                         reflect the exact state of the others."
+                        "项目包含由同一 git 仓库支持的多个工作树，因此它们已合并为一个新的工作树。新会话的工作树基于其中一个，可能无法反映其他工作树的确切状态。"
                             .to_string(),
                     );
                 }

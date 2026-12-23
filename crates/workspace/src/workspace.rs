@@ -8031,7 +8031,7 @@ impl Workspace {
         let util::paths::WslPath { distro, path } = wsl_path;
         self.show_notification(NotificationId::unique::<OpenInWsl>(), cx, move |cx| {
             let display_path = util::markdown::MarkdownInlineCode(&path.to_string_lossy());
-            let msg = format!("{display_path} is inside a WSL filesystem, some features may not work unless you open it with WSL remote");
+            let msg = format!("{display_path} 位于 WSL 文件系统中，除非通过 WSL 远程打开，否则部分功能可能无法使用");
             cx.new(move |cx| {
                 MessageNotification::new(msg, cx)
                     .primary_message("在 WSL 中打开")

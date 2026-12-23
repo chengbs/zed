@@ -4087,11 +4087,7 @@ impl Sidebar {
     }
 
     fn show_no_thread_summary_model_toast(workspace: Entity<Workspace>, cx: &mut App) {
-        Self::show_thread_title_toast(
-            workspace,
-            "No model is configured for summarizing thread titles.",
-            cx,
-        );
+        Self::show_thread_title_toast(workspace, "未配置用于总结会话标题的模型。", cx);
     }
 
     fn regenerate_thread_title(
@@ -4182,11 +4178,7 @@ impl Sidebar {
                     }
                     None => {
                         if let Some(workspace) = this.active_workspace(cx) {
-                            Self::show_thread_title_toast(
-                                workspace,
-                                "Failed to regenerate thread title.",
-                                cx,
-                            );
+                            Self::show_thread_title_toast(workspace, "重新生成会话标题失败。", cx);
                         }
                     }
                 }

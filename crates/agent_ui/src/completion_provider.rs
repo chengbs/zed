@@ -193,12 +193,8 @@ impl PromptLocalCommand {
 
     pub fn description(&self) -> &'static str {
         match self {
-            Self::ThumbsUp => {
-                "Rate this response as helpful. Sends the current conversation to the Zed team."
-            }
-            Self::ThumbsDown => {
-                "Rate this response as not helpful. Sends the current conversation to the Zed team."
-            }
+            Self::ThumbsUp => "将此回复评为有帮助。会将当前对话发送给 Zed 团队。",
+            Self::ThumbsDown => "将此回复评为没有帮助。会将当前对话发送给 Zed 团队。",
         }
     }
 

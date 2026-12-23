@@ -1314,7 +1314,7 @@ fn parse_anthropic_model(
 fn parse_u64_field(value: &str, name: &str) -> Result<u64, SharedString> {
     value
         .parse::<u64>()
-        .map_err(|_| format!("{name} must be a number").into())
+        .map_err(|_| format!("{name}必须是数字").into())
 }
 
 #[cfg(test)]

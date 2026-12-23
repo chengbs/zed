@@ -950,7 +950,7 @@ fn render_mcp_server_form_page(
                 .child(render_kv_section(
                     settings_window,
                     "请求头",
-                    "HTTP headers sent with each request to the server.",
+                    "每次向服务器发送请求时附带的 HTTP 请求头。",
                     &form.headers,
                     McpKvKind::Header,
                     cx,
@@ -1165,7 +1165,7 @@ fn save_mcp_server_form(
         });
     if collides_with_other_server {
         if let Some(form) = settings_window.mcp_server_form.as_mut() {
-            form.error = Some(format!("A server named \"{}\" already exists.", id.0).into());
+            form.error = Some(format!("名为“{}”的服务器已存在。", id.0).into());
         }
         cx.notify();
         return;
@@ -1339,7 +1339,7 @@ fn parse_timeout(text: &str) -> Result<Option<u64>, SharedString> {
     }
     text.parse::<u64>()
         .map(Some)
-        .map_err(|_| "Timeout must be a positive whole number of seconds.".into())
+        .map_err(|_| "超时必须是正整数秒数。".into())
 }
 
 fn collect_kv(

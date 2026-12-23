@@ -15,8 +15,8 @@ use util::shell::ShellKind;
 use crate::{SettingsWindow, components::SettingsInputField};
 
 const HARDCODED_RULES_DESCRIPTION: &str =
-    "`rm -rf` commands are always blocked when run on `$HOME`, `~`, `.`, `..`, or `/`";
-const SETTINGS_DISCLAIMER: &str = "Note: custom tool permissions only apply to the Zed native agent and don’t extend to external agents connected through the Agent Client Protocol (ACP).";
+    "对 `$HOME`、`~`、`.`、`..` 或 `/` 执行的 `rm -rf` 命令始终会被阻止";
+const SETTINGS_DISCLAIMER: &str = "注意：自定义工具权限仅适用于 Zed 原生智能体，不适用于通过智能体客户端协议（ACP）连接的外部智能体。";
 
 /// Tools that support permission rules
 const TOOLS: &[ToolInfo] = &[
@@ -24,7 +24,7 @@ const TOOLS: &[ToolInfo] = &[
         id: "terminal",
         name: "终端",
         description: "在终端中执行的命令",
-        regex_explanation: "Patterns are matched against each command in the input. Commands chained with &&, ||, ;, or pipes are split and checked individually.",
+        regex_explanation: "模式会与输入中的每条命令进行匹配。用 &&、||、; 或管道连接的命令会被拆分并逐条检查。",
     },
     ToolInfo {
         id: "edit_file",
@@ -48,13 +48,13 @@ const TOOLS: &[ToolInfo] = &[
         id: "copy_path",
         name: "复制路径",
         description: "文件和目录复制",
-        regex_explanation: "Patterns are matched independently against the source path and the destination path. Enter either path below to test.",
+        regex_explanation: "模式会分别与源路径和目标路径进行匹配。在下方输入任一路径进行测试。",
     },
     ToolInfo {
         id: "move_path",
         name: "移动路径",
         description: "文件和目录移动/重命名",
-        regex_explanation: "Patterns are matched independently against the source path and the destination path. Enter either path below to test.",
+        regex_explanation: "模式会分别与源路径和目标路径进行匹配。在下方输入任一路径进行测试。",
     },
     ToolInfo {
         id: "create_directory",
@@ -232,9 +232,9 @@ fn render_tool_list_item(
         let mut parts = Vec::new();
         if rule_count > 0 {
             if rule_count == 1 {
-                parts.push("1 rule".to_string());
+                parts.push("1 条规则".to_string());
             } else {
-                parts.push(format!("{} rules", rule_count));
+                parts.push(format!("{} 条规则", rule_count));
             }
         }
         if invalid_count > 0 {
@@ -1001,7 +1001,7 @@ fn render_user_pattern_row(
 
                     let validation_error = if !updated {
                         Some(
-                            "A pattern with that name already exists in this rule list."
+                            "此规则列表中已存在同名模式。"
                                 .to_string(),
                         )
                     } else {

@@ -136,7 +136,7 @@ impl TabularDataPreviewPane {
             let Some(buffer_snapshot) = buffer_snapshot else {
                 view.update(cx, |view, cx| {
                     view.is_parsing = false;
-                    view.parse_error = Some("Preview requires a single file".into());
+                    view.parse_error = Some("预览需要单个文件".into());
                     cx.notify();
                 })?;
                 return Ok(());

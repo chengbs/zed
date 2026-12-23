@@ -96,8 +96,7 @@ pub(crate) fn settings_popover_menu(view_entity: Entity<TableView>) -> PopoverMe
                         menu.separator(),
                         "显示多行内容",
                         Some(
-                            "When enabled, row height grows to show all content. \
-                             When disabled, only the first line is visible — hover a cell to see the rest.",
+                            "启用后，行高会增大以显示全部内容。禁用后仅显示第一行，将鼠标悬停在单元格上可查看其余内容。",
                         ),
                         settings.multiline_cells_enabled,
                         &view_entity,

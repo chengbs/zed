@@ -2746,8 +2746,7 @@ impl ThreadView {
                 ThreadError::ZedPaymentRequired => (
                     "payment_required",
                     None,
-                    "You reached your free usage limit. Upgrade to Zed Pro for more prompts."
-                        .into(),
+                    "你已达到免费用量上限。升级到 Zed Pro 以获得更多提示次数。".into(),
                 ),
                 ThreadError::Refusal => {
                     let model_or_agent_name = self.current_model_name(cx);
@@ -2767,58 +2766,51 @@ impl ThreadView {
                 ThreadError::RateLimitExceeded { provider } => (
                     "rate_limit_exceeded",
                     None,
-                    format!("{provider}'s rate limit was reached.").into(),
+                    format!("已达到 {provider} 的速率限制。").into(),
                 ),
                 ThreadError::ServerOverloaded { provider } => (
                     "server_overloaded",
                     None,
-                    format!("{provider}'s servers are temporarily unavailable.").into(),
+                    format!("{provider} 的服务器暂时不可用。").into(),
                 ),
                 ThreadError::PromptTooLarge => (
                     "prompt_too_large",
                     None,
-                    "Context too large for the model's context window.".into(),
+                    "上下文超出了模型的上下文窗口。".into(),
                 ),
                 ThreadError::NoCredentials { provider } => (
                     "no_api_key",
                     None,
-                    format!("No credentials configured for {provider}.").into(),
+                    format!("未配置 {provider} 的凭据。").into(),
                 ),
                 ThreadError::StreamError { provider } => (
                     "stream_error",
                     None,
-                    format!("Connection to {provider}'s API was interrupted.").into(),
+                    format!("与 {provider} API 的连接中断。").into(),
                 ),
                 ThreadError::AuthenticationFailed { provider } => (
                     "invalid_api_key",
                     None,
-                    format!("Authentication with {provider} failed.").into(),
+                    format!("{provider} 身份验证失败。").into(),
                 ),
                 ThreadError::PermissionDenied { provider, message } => (
                     "permission_denied",
                     None,
                     message.clone().unwrap_or_else(|| {
-                        format!(
-                            "{provider}'s API rejected the request due to insufficient permissions."
-                        )
-                        .into()
+                        format!("{provider} 的 API 因权限不足拒绝了请求。").into()
                     }),
                 ),
                 ThreadError::ProviderRejection { message } => {
                     ("provider_rejection", None, message.clone())
                 }
-                ThreadError::MaxOutputTokens => (
-                    "max_output_tokens",
-                    None,
-                    "Model reached its maximum output length.".into(),
-                ),
-                ThreadError::NoModelSelected => {
-                    ("no_model_selected", None, "No model selected.".into())
+                ThreadError::MaxOutputTokens => {
+                    ("max_output_tokens", None, "模型已达到最大输出长度。".into())
                 }
+                ThreadError::NoModelSelected => ("no_model_selected", None, "未选择模型。".into()),
                 ThreadError::ApiError { provider } => (
                     "api_error",
                     None,
-                    format!("{provider}'s API returned an unexpected error.").into(),
+                    format!("{provider} 的 API 返回了意外错误。").into(),
                 ),
                 ThreadError::Other {
                     acp_error_code,
@@ -6015,12 +6007,12 @@ impl ThreadView {
             ForegroundActivity::Unconfirmed => (
                 "activity-unconfirmed",
                 "活动未确认".into(),
-                "The session is attached, but the agent has not reported its activity. You can send manually; automatic sends wait for confirmed Idle.",
+                "会话已连接，但智能体尚未报告其活动状态。你可以手动发送；自动发送会等到确认空闲后进行。",
             ),
             ForegroundActivity::Unknown => (
                 "activity-unknown",
                 "活动未知".into(),
-                "The agent can't currently tell whether it is working. You can send manually; automatic sends wait for confirmed Idle.",
+                "智能体目前无法判断自己是否正在工作。你可以手动发送；自动发送会等到确认空闲后进行。",
             ),
             ForegroundActivity::Idle => {
                 let background_count = thread.background_work().map_or(0, <[_]>::len);
@@ -6030,11 +6022,11 @@ impl ThreadView {
                 (
                     "activity-background",
                     if background_count == 1 {
-                        "1 task in background".into()
+                        "1 个后台任务".into()
                     } else {
-                        format!("{background_count} tasks in background").into()
+                        format!("{background_count} 个后台任务").into()
                     },
-                    "The agent finished responding, but work it started keeps running in the background, such as a dev server or a scheduled task.",
+                    "智能体已完成回复，但它启动的工作仍在后台运行，例如开发服务器或定时任务。",
                 )
             }
             ForegroundActivity::Running | ForegroundActivity::RequiresAction => return None,
@@ -9517,7 +9509,7 @@ impl ThreadView {
         let (icon, direction, participant) = match message.side(&own_session_id) {
             SessionMessageSide::Outgoing { recipient } => (IconName::Send, "To", recipient),
             SessionMessageSide::Incoming { sender } => (IconName::Envelope, "From", sender),
-            SessionMessageSide::Unknown => (IconName::Envelope, "Message between sessions", None),
+            SessionMessageSide::Unknown => (IconName::Envelope, "会话间消息", None),
         };
         let participant = participant.map(|session_id| {
             match self.session_participant_label(session_id, cx) {
@@ -9786,7 +9778,7 @@ impl ThreadView {
         let working_dir = working_dir
             .as_ref()
             .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "current directory".to_string());
+            .unwrap_or_else(|| "当前目录".to_string());
 
         let command_element = self.render_collapsible_command(
             header_group.clone(),
@@ -9805,14 +9797,12 @@ impl ThreadView {
             if let Some(output) = output {
                 if output_line_count + 10 > terminal::MAX_SCROLL_HISTORY_LINES {
                     format!(
-                        "Output exceeded terminal max lines and was \
-                         truncated, the model received the first {}.",
+                        "输出超过终端最大行数并已被截断，模型收到了前 {}。",
                         format_file_size(output.content.len() as u64, true)
                     )
                 } else {
                     format!(
-                        "Output is {} long, and to avoid unexpected token usage, \
-                         only {} was sent back to the agent.",
+                        "输出长度为 {}，为避免意外的 token 消耗，只有 {} 被发送回智能体。",
                         format_file_size(output.original_content_len as u64, true),
                         format_file_size(output.content.len() as u64, true)
                     )
@@ -13138,8 +13128,7 @@ impl ThreadView {
             ThreadError::RateLimitExceeded { provider } => self.render_error_callout(
                 "已达到速率限制",
                 format!(
-                    "{provider}'s rate limit was reached. Zed will retry automatically. \
-                    You can also wait a moment and try again."
+                    "已达到 {provider} 的速率限制。Zed 会自动重试。你也可以稍等片刻后再试。"
                 )
                 .into(),
                 true,
@@ -13149,8 +13138,7 @@ impl ThreadView {
             ThreadError::ServerOverloaded { provider } => self.render_error_callout(
                 "提供商不可用",
                 format!(
-                    "{provider}'s servers are temporarily unavailable. Zed will retry \
-                    automatically. If the problem persists, check the provider's status page."
+                    "{provider} 的服务器暂时不可用。Zed 会自动重试。如果问题持续存在，请查看提供商的状态页面。"
                 )
                 .into(),
                 true,
@@ -13161,14 +13149,15 @@ impl ThreadView {
             ThreadError::NoCredentials { provider } => {
                 let message = Self::provider_by_name(provider, cx)
                     .map(|provider| provider.missing_credentials_error_message())
-                    .unwrap_or_else(|| format!("未为 {provider} 配置凭据。").into());
+                    .unwrap_or_else(|| {
+                        format!("未为 {provider} 配置凭据。").into()
+                    });
                 self.render_error_callout("缺少凭据", message, false, true, cx)
             }
             ThreadError::StreamError { provider } => self.render_error_callout(
                 "连接中断",
                 format!(
-                    "The connection to {provider}'s API was interrupted. Zed will retry \
-                    automatically. If the problem persists, check your network connection."
+                    "与 {provider} API 的连接中断。Zed 会自动重试。如果问题持续存在，请检查网络连接。"
                 )
                 .into(),
                 true,
@@ -13182,9 +13171,10 @@ impl ThreadView {
                 self.render_error_callout("身份验证失败", message, false, false, cx)
             }
             ThreadError::PermissionDenied { provider, message } => {
-                let message: SharedString = message
-                    .clone()
-                    .unwrap_or_else(|| format!("{provider} 因权限不足拒绝了请求。").into());
+                let message: SharedString = message.clone().unwrap_or_else(|| {
+                    format!("{provider} 因权限不足拒绝了请求。")
+                        .into()
+                });
 
                 self.render_error_callout("权限被拒绝", message, false, false, cx)
             }
@@ -13193,7 +13183,8 @@ impl ThreadView {
             }
             ThreadError::MaxOutputTokens => self.render_error_callout(
                 "已达到输出上限",
-                "模型因达到最大输出长度而停止。你可以让它从中断处继续。".into(),
+                "模型因达到最大输出长度而停止。你可以让它从中断处继续。"
+                    .into(),
                 false,
                 false,
                 cx,
@@ -13212,8 +13203,7 @@ impl ThreadView {
             ThreadError::ApiError { provider } => self.render_error_callout(
                 "API 错误",
                 format!(
-                    "{provider}'s API returned an unexpected error. \
-                    If the problem persists, try switching models or restarting Zed."
+                    "{provider} 的 API 返回了意外错误。如果问题持续存在，请尝试切换模型或重启 Zed。"
                 )
                 .into(),
                 true,
@@ -13261,7 +13251,7 @@ impl ThreadView {
     }
 
     fn render_zed_payment_required_error(&self, cx: &mut Context<Self>) -> Callout {
-        const ERROR_MESSAGE: &str = "你已达到免费用量上限。升级到 Zed Pro 可获得更多提示次数。";
+        const ERROR_MESSAGE: &str = "你已达到免费用量上限。升级到 Zed Pro 以获得更多提示次数。";
         const PLAN_WITHOUT_HOSTED_MODELS_ERROR_MESSAGE: &str =
             "你所在组织的套餐无法使用 Zed 托管的模型。请创建新组织并订阅支持的套餐。";
 
@@ -13545,7 +13535,7 @@ impl ThreadView {
                 .clone()
                 .and_then(|selector| selector.read(cx).active_model(cx))
                 .map(|model| model.name.clone())
-                .unwrap_or_else(|| SharedString::from("The model"))
+                .unwrap_or_else(|| SharedString::from("模型"))
         } else {
             self.agent_display_name.clone()
         }
@@ -13924,7 +13914,7 @@ impl ThreadView {
             .next()
             .and_then(|p| p.file_name())
             .map(|name| name.to_string_lossy().to_string())
-            .unwrap_or_else(|| "one folder".to_string());
+            .unwrap_or_else(|| "一个文件夹".to_string());
 
         Some(
             Callout::new()

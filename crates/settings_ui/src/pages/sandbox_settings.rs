@@ -10,7 +10,7 @@ use util::ResultExt as _;
 use crate::SettingsWindow;
 use crate::components::{SettingsInputField, SettingsSectionHeader};
 
-const DOMAINS_DESCRIPTION: &str = "Each entry is an exact domain (github.com) or a leading-*. subdomain wildcard (*.npmjs.org). IP addresses and local domains are not allowed.";
+const DOMAINS_DESCRIPTION: &str = "每个条目是精确域名（github.com）或以 *. 开头的子域名通配符（*.npmjs.org）。不允许使用 IP 地址和本地域名。";
 
 pub(crate) fn render_sandbox_settings_page(
     settings_window: &SettingsWindow,
@@ -421,8 +421,7 @@ fn canonicalize_host(host: &str) -> Result<String, String> {
         .map_err(|error| match error {
             HostPatternError::Empty => "域名不能为空。".to_string(),
             HostPatternError::IpLiteral(_) => {
-                "IP addresses and local domains aren't allowed; enter a domain like github.com."
-                    .to_string()
+                "不允许使用 IP 地址和本地域名；请输入类似 github.com 的域名。".to_string()
             }
             HostPatternError::InvalidWildcard(_) => {
                 "通配符只能用作最前面的标签，例如 *.github.com。".to_string()

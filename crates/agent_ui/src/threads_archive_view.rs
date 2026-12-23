@@ -1313,11 +1313,7 @@ impl PickerDelegate for ProjectPickerDelegate {
     }
 
     fn placeholder_text(&self, _window: &mut Window, _cx: &mut App) -> Arc<str> {
-        format!(
-            "Associate the \"{}\" thread with...",
-            self.thread.display_title()
-        )
-        .into()
+        format!("将会话“{}”关联到...", self.thread.display_title()).into()
     }
 
     fn match_count(&self) -> usize {

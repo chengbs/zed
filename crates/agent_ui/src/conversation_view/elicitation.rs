@@ -1689,7 +1689,7 @@ fn validate_number_value(
 ) -> Result<f64, SharedString> {
     let parsed = value
         .parse::<f64>()
-        .map_err(|_| SharedString::from(format!("{title} must be a number")))?;
+        .map_err(|_| SharedString::from(format!("{title} 必须是数字")))?;
     if !parsed.is_finite() {
         return Err(format!("{title} must be a finite number").into());
     }
@@ -1714,7 +1714,7 @@ fn validate_integer_value(
 ) -> Result<i64, SharedString> {
     let parsed = value
         .parse::<i64>()
-        .map_err(|_| SharedString::from(format!("{title} must be an integer")))?;
+        .map_err(|_| SharedString::from(format!("{title} 必须是整数")))?;
     if let Some(minimum) = schema.minimum
         && parsed < minimum
     {
@@ -1782,7 +1782,7 @@ fn validate_string_pattern_and_format(
         return Ok(());
     }
     if v1_pattern.is_some_and(|pattern| pattern.len() > MAX_ELICITATION_PATTERN_BYTES) {
-        return Err(format!("{title} has an invalid validation pattern").into());
+        return Err(format!("{title} 的校验模式无效").into());
     }
     if v1_pattern.is_some() && value.len() > MAX_ELICITATION_PATTERN_INPUT_BYTES {
         return Err(format!("{title} is too long to validate safely").into());
@@ -1818,9 +1818,9 @@ fn validate_string_pattern_and_format(
         .build(&validation_schema)
         .map_err(|_| {
             if v1_pattern.is_some() {
-                format!("{title} has an invalid validation pattern")
+                format!("{title} 的校验模式无效")
             } else {
-                format!("{title} has an invalid validation format")
+                format!("{title} 的校验格式无效")
             }
         })?;
     let value = serde_json::Value::String(value.to_string());
@@ -1858,10 +1858,10 @@ fn string_format_json_name(format: &acp::StringFormat) -> Option<&'static str> {
 
 fn string_format_label(format: &acp::StringFormat) -> Option<&'static str> {
     match format {
-        acp::StringFormat::Email => Some("an email address"),
-        acp::StringFormat::Uri => Some("a URI"),
-        acp::StringFormat::Date => Some("a date"),
-        acp::StringFormat::DateTime => Some("a date and time"),
+        acp::StringFormat::Email => Some("电子邮件地址"),
+        acp::StringFormat::Uri => Some("URI"),
+        acp::StringFormat::Date => Some("日期"),
+        acp::StringFormat::DateTime => Some("日期和时间"),
         _ => None,
     }
 }

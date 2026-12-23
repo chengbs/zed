@@ -1937,7 +1937,7 @@ impl Pane {
         }
         if file_names.len() > 6 {
             format!(
-                "{}\n.. and {} more",
+                "{}\n.. 还有 {} 个",
                 file_names.iter().take(5).join("\n"),
                 file_names.len() - 5
             )
@@ -5065,7 +5065,7 @@ fn dirty_message_for(buffer_path: Option<ProjectPath>, path_style: PathStyle) ->
         Some(path) => {
             let path = truncate_and_remove_front(&path, 80);
             format!(
-                "{} contains unsaved edits. Do you want to save it?",
+                "{} 包含未保存的编辑。要保存吗？",
                 MarkdownInlineCode(path.as_str())
             )
         }

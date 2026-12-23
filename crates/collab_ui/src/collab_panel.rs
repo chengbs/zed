@@ -1384,12 +1384,17 @@ impl CollabPanel {
                                     )
                                 })
                             })
-                            .detach_and_prompt_err("授予写入权限失败", window, cx, |e, _, _| {
-                                match e.error_code() {
-                                    ErrorCode::NeedsCla => Some("This user has not yet signed the CLA at https://zed.dev/cla.".into()),
+                            .detach_and_prompt_err(
+                                "授予写入权限失败",
+                                window,
+                                cx,
+                                |e, _, _| match e.error_code() {
+                                    ErrorCode::NeedsCla => {
+                                        Some("此用户尚未在 https://zed.dev/cla 签署 CLA。".into())
+                                    }
                                     _ => None,
-                                }
-                            })
+                                },
+                            )
                     }),
                 );
             }
@@ -3604,14 +3609,14 @@ impl CollabPanel {
                 let requester = user_store.get_cached_user(*sender_id)?;
                 Some((
                     Some(requester.clone()),
-                    format!("{} wants to add you as a contact", requester.username),
+                    format!("{} 想将你添加为联系人", requester.username),
                 ))
             }
             Notification::ContactRequestAccepted { responder_id } => {
                 let responder = user_store.get_cached_user(*responder_id)?;
                 Some((
                     Some(responder.clone()),
-                    format!("{} accepted your contact request", responder.username),
+                    format!("{} 已接受你的联系人请求", responder.username),
                 ))
             }
             Notification::ChannelInvitation {
@@ -3622,10 +3627,7 @@ impl CollabPanel {
                 let inviter = user_store.get_cached_user(*inviter_id)?;
                 Some((
                     Some(inviter.clone()),
-                    format!(
-                        "{} invited you to join the #{channel_name} channel",
-                        inviter.username
-                    ),
+                    format!("{} 邀请你加入 #{channel_name} 频道", inviter.username),
                 ))
             }
         }

@@ -357,9 +357,9 @@ fn render_skill_row(
     let skill_name = skill.name.clone();
 
     let (skill_scope, shared_scope) = match &skill.source {
-        SkillSource::ProjectLocal { .. } => ("project", "used in this project"),
-        _ if remote_project_id.is_some() => ("global", "on the remote machine"),
-        _ => ("global", "on this machine"),
+        SkillSource::ProjectLocal { .. } => ("项目", "在此项目中使用"),
+        _ if remote_project_id.is_some() => ("全局", "位于远程计算机"),
+        _ => ("全局", "位于此计算机"),
     };
 
     let delete_skill = skill.clone();

@@ -54,7 +54,7 @@ impl TerminalToolHeader {
             sandbox_warning: None,
             on_toggle_expand: None,
             on_stop: None,
-            stop_description: "Also possible by placing your cursor inside the terminal and using regular terminal bindings.".into(),
+            stop_description: "也可以将光标置于终端内，使用常规的终端快捷键。".into(),
             command_slot: None,
             rounded_top: false,
             rounded_bottom: false,

@@ -3260,7 +3260,8 @@
       "Language server {server_name}:\n\n{status}": "语言服务器 {server_name}：\n\n{status}",
       "Installing {extension_id} extension…": "正在安装 {extension_id} 扩展…",
       "Updating {extension_id} extension…": "正在更新 {extension_id} 扩展…",
-      "Removing {extension_id} extension…": "正在移除 {extension_id} 扩展…"
+      "Removing {extension_id} extension…": "正在移除 {extension_id} 扩展…",
+      "Directories outside of git repositories and deeper than the `file_scan_depth` setting will be indexed on demand.": "git 仓库之外且深度超过 `file_scan_depth` 设置的目录将按需索引。"
     },
     "crates/agent_ui/src/agent_configuration/configure_context_server_modal.rs": {
       "Connecting Server…": "正在连接服务器…"
@@ -3282,7 +3283,8 @@
     "crates/agent_ui/src/agent_panel.rs": {
       "Agent Panel": null,
       "Disable Full Screen": "退出全屏",
-      "Enable Full Screen": "全屏"
+      "Enable Full Screen": "全屏",
+      "The project contained multiple worktrees backed by the same git repository, so they were consolidated into a single new worktree. The new thread's worktree is based on one of them and may not reflect the exact state of the others.": "项目包含由同一 git 仓库支持的多个工作树，因此它们已合并为一个新的工作树。新会话的工作树基于其中一个，可能无法反映其他工作树的确切状态。"
     },
     "crates/agent_ui/src/agent_registry_ui.rs": {
       "Visit Agent Repository": "访问智能体仓库",
@@ -3303,7 +3305,9 @@
       "Skills": null,
       "Diagnostics": null,
       "Branch Diff": null,
-      "Commands": null
+      "Commands": null,
+      "Rate this response as helpful. Sends the current conversation to the Zed team.": "将此回复评为有帮助。会将当前对话发送给 Zed 团队。",
+      "Rate this response as not helpful. Sends the current conversation to the Zed team.": "将此回复评为没有帮助。会将当前对话发送给 Zed 团队。"
     },
     "crates/agent_ui/src/config_options.rs": {
       "Unknown": "未知",
@@ -3334,7 +3338,11 @@
       "Message {} — @ to include context": "给 {} 发消息 — @ 添加上下文",
       "All Done": "全部完成",
       "Cancelled": "已取消",
-      "Finished": "已完成"
+      "Finished": "已完成",
+      "Sign-in did not complete: {message}": "登录未完成：{message}",
+      "Currently using {}, which does not report a valid --version": "当前使用 {}，它未报告有效的 --version",
+      "Currently using {}, which is only version {} (need at least {minimum_version})": "当前使用 {}，其版本仅为 {}（至少需要 {minimum_version}）",
+      "The model": "模型"
     },
     "crates/agent_ui/src/conversation_view/elicitation.rs": {
       "Waiting for input": "等待输入",
@@ -3345,7 +3353,15 @@
       "Completed": "已完成",
       "Open Again": "再次打开",
       "Open": null,
-      "Submit": null
+      "Submit": null,
+      "{title} must be a number": "{title} 必须是数字",
+      "{title} must be an integer": "{title} 必须是整数",
+      "{title} has an invalid validation pattern": "{title} 的校验模式无效",
+      "{title} has an invalid validation format": "{title} 的校验格式无效",
+      "an email address": "电子邮件地址",
+      "a URI": "URI",
+      "a date": "日期",
+      "a date and time": "日期和时间"
     },
     "crates/agent_ui/src/conversation_view/subagent_card.rs": {
       "The subagent reached its token limit.": "子智能体已达到 token 上限。",
@@ -3414,7 +3430,33 @@
       "Choose a different model or configure other providers to get started": "选择其他模型或配置其他提供商以开始使用",
       "Configure a provider to get started": "配置提供商以开始使用",
       "Thread reaching the token limit soon": "会话即将达到 token 上限",
-      "Thread reached the token limit": "会话已达到 token 上限"
+      "Thread reached the token limit": "会话已达到 token 上限",
+      "{provider}'s rate limit was reached.": "已达到 {provider} 的速率限制。",
+      "{provider}'s servers are temporarily unavailable.": "{provider} 的服务器暂时不可用。",
+      "{provider}'s API rejected the request due to insufficient permissions.": "{provider} 的 API 因权限不足拒绝了请求。",
+      "{provider}'s API returned an unexpected error.": "{provider} 的 API 返回了意外错误。",
+      "1 task in background": "1 个后台任务",
+      "{background_count} tasks in background": "{background_count} 个后台任务",
+      "{provider}'s rate limit was reached. Zed will retry automatically. You can also wait a moment and try again.": "已达到 {provider} 的速率限制。Zed 会自动重试。你也可以稍等片刻后再试。",
+      "{provider}'s servers are temporarily unavailable. Zed will retry automatically. If the problem persists, check the provider's status page.": "{provider} 的服务器暂时不可用。Zed 会自动重试。如果问题持续存在，请查看提供商的状态页面。",
+      "{provider}'s API returned an unexpected error. If the problem persists, try switching models or restarting Zed.": "{provider} 的 API 返回了意外错误。如果问题持续存在，请尝试切换模型或重启 Zed。",
+      "The connection to {provider}'s API was interrupted. Zed will retry automatically. If the problem persists, check your network connection.": "与 {provider} API 的连接中断。Zed 会自动重试。如果问题持续存在，请检查网络连接。",
+      "You reached your free usage limit. Upgrade to Zed Pro for more prompts.": "你已达到免费用量上限。升级到 Zed Pro 以获得更多提示次数。",
+      "Context too large for the model's context window.": "上下文超出了模型的上下文窗口。",
+      "No credentials configured for {provider}.": "未配置 {provider} 的凭据。",
+      "Connection to {provider}'s API was interrupted.": "与 {provider} API 的连接中断。",
+      "Authentication with {provider} failed.": "{provider} 身份验证失败。",
+      "Model reached its maximum output length.": "模型已达到最大输出长度。",
+      "No model selected.": "未选择模型。",
+      "The session is attached, but the agent has not reported its activity. You can send manually; automatic sends wait for confirmed Idle.": "会话已连接，但智能体尚未报告其活动状态。你可以手动发送；自动发送会等到确认空闲后进行。",
+      "The agent can't currently tell whether it is working. You can send manually; automatic sends wait for confirmed Idle.": "智能体目前无法判断自己是否正在工作。你可以手动发送；自动发送会等到确认空闲后进行。",
+      "The agent finished responding, but work it started keeps running in the background, such as a dev server or a scheduled task.": "智能体已完成回复，但它启动的工作仍在后台运行，例如开发服务器或定时任务。",
+      "Message between sessions": "会话间消息",
+      "Output exceeded terminal max lines and was truncated, the model received the first {}.": "输出超过终端最大行数并已被截断，模型收到了前 {}。",
+      "Output is {} long, and to avoid unexpected token usage, only {} was sent back to the agent.": "输出长度为 {}，为避免意外的 token 消耗，只有 {} 被发送回智能体。",
+      "The model": "模型",
+      "current directory": "当前目录",
+      "one folder": "一个文件夹"
     },
     "crates/agent_ui/src/entry_view_state.rs": {
       "Edit message － @ to include context": "编辑消息 － @ 添加上下文"
@@ -3441,18 +3483,29 @@
     "crates/agent_ui/src/thread_import.rs": {
       "Fetching Sessions…": "正在获取会话…",
       "Importing threads from this agent is not possible as it doesn't support ACP's session/list capability.": "无法从此智能体导入会话，因为它不支持 ACP 的 session/list 能力。",
-      "Failed to fetch sessions: {error}": "获取会话失败：{error}"
+      "Failed to fetch sessions: {error}": "获取会话失败：{error}",
+      "Could not find workspace to import from.": "找不到可供导入的工作区。",
+      "Did not find any workspaces to import from.": "未找到任何可供导入的工作区。",
+      "Failed to list sessions.": "列出会话失败。"
     },
     "crates/agent_ui/src/threads_archive_view.rs": {
       "Today": "今天",
       "Yesterday": "昨天",
       "This Week": "本周",
       "Past Week": "上周",
-      "Older": "更早"
+      "Older": "更早",
+      "Associate the \"{}\" thread with...": "将会话“{}”关联到..."
     },
     "crates/agent_ui/src/ui/sandbox_status_tooltip.rs": {
       "All paths except {}": "除 {} 外的所有路径",
-      "Defined in your settings:": "在设置中定义："
+      "Defined in your settings:": "在设置中定义：",
+      "Allowed for this thread:": "此会话允许："
+    },
+    "crates/agent_ui/src/ui/terminal_tool_header.rs": {
+      "Also possible by placing your cursor inside the terminal and using regular terminal bindings.": "也可以将光标置于终端内，使用常规的终端快捷键。"
+    },
+    "crates/ai_onboarding/src/young_account_banner.rs": {
+      "To prevent abuse of our service, GitHub accounts created fewer than 30 days ago are not eligible for the Pro trial. You can request an exception by reaching out to billing-support@zed.dev": "为防止滥用服务，创建不足 30 天的 GitHub 账户不符合 Pro 试用资格。你可以发送电子邮件至 billing-support@zed.dev 申请例外。"
     },
     "crates/auto_update_ui/src/auto_update_ui.rs": {
       "Introducing Delta": "隆重推出 Delta",
@@ -3460,7 +3513,8 @@
       "Work with teammates and agents in the same thread, live or later": "与队友和智能体在同一会话中协作，实时或稍后均可",
       "Pick up your thread on the web or your phone, without committing or pushing": "无需提交或推送，即可在网页或手机上继续会话",
       "Try Delta": "试用 Delta",
-      "Learn More": null
+      "Learn More": null,
+      "Couldn't load release notes": "无法加载发行说明"
     },
     "crates/call_hierarchy/src/call_hierarchy.rs": {
       "Search calls to `{}`...": "搜索对 `{}` 的调用...",
@@ -3509,7 +3563,11 @@
       "Current Call": "当前通话",
       "Remove from Favorites": null,
       "Add to Favorites": null,
-      "Collab Panel": null
+      "Collab Panel": null,
+      "This user has not yet signed the CLA at https://zed.dev/cla.": "此用户尚未在 https://zed.dev/cla 签署 CLA。",
+      "{} wants to add you as a contact": "{} 想将你添加为联系人",
+      "{} accepted your contact request": "{} 已接受你的联系人请求",
+      "{} invited you to join the #{channel_name} channel": "{} 邀请你加入 #{channel_name} 频道"
     },
     "crates/collab_ui/src/collab_panel/channel_modal.rs": {
       "Search collaborator by username...": "按用户名搜索协作者..."
@@ -3635,7 +3693,9 @@
       "Disable": "禁用",
       "Enable": "启用",
       "Rename: {} → {}": "重命名：{} → {}",
-      "Selections for '{title}'": "“{title}”的选区"
+      "Selections for '{title}'": "“{title}”的选区",
+      "The remote instance of Zed does not support this yet. It must be upgraded to {}": "Zed 的远程实例尚不支持此功能。必须将其升级到 {}",
+      "the latest version": "最新版本"
     },
     "crates/editor/src/emmet_ext.rs": {
       "Emmet abbreviation, e.g. ul>li*": "Emmet 缩写，例如 ul>li*",
@@ -3644,6 +3704,9 @@
     "crates/editor/src/git.rs": {
       "Line {start_line}": "第 {start_line} 行",
       "Lines {start_line}-{end_line}": "第 {start_line}-{end_line} 行"
+    },
+    "crates/editor/src/hover_popover.rs": {
+      "Unicode character U+{:02X}": "Unicode 字符 U+{:02X}"
     },
     "crates/editor/src/navigation.rs": {
       "Implementations": "实现",
@@ -3710,8 +3773,14 @@
       "Based off {}": "基于 {}",
       "Based off the current branch": "基于当前分支"
     },
+    "crates/git_ui/src/clone.rs": {
+      "Select as Repository Destination": "选择为仓库目标位置"
+    },
     "crates/git_ui/src/commit_modal.rs": {
       "Cancel": null
+    },
+    "crates/git_ui/src/commit_tooltip.rs": {
+      "Error parsing date": "日期解析出错"
     },
     "crates/git_ui/src/commit_view.rs": {
       "Apply": null,
@@ -3797,7 +3866,13 @@
       "Changes": "更改",
       "History": "历史",
       "Loading…": null,
-      "Git Panel": null
+      "Git Panel": null,
+      "changes": "更改",
+      "unstaged changes": "未暂存的更改",
+      "Are you sure you want to discard {changes} to ": "确定要丢弃以下文件的{changes}：",
+      "Discard {changes} to {tracked_count} files?": "丢弃 {tracked_count} 个文件的{changes}？",
+      "Discard {changes} to {tracked_count} files and trash {untracked_count} files?": "丢弃 {tracked_count} 个文件的{changes}，并将 {untracked_count} 个文件移到废纸篓？",
+      " (no branch)": "（无分支）"
     },
     "crates/git_ui/src/git_panel/branch_mode.rs": {
       "No changes since {base_ref}": "自 {base_ref} 起没有更改",
@@ -3809,11 +3884,19 @@
       "Push in Progress…": "正在推送…"
     },
     "crates/git_ui/src/multi_diff_view.rs": {
-      "Diff ({suffix})": "差异（{suffix}）"
+      "Diff ({suffix})": "差异（{suffix}）",
+      "1 file": "1 个文件",
+      "{} files": "{} 个文件"
     },
     "crates/git_ui/src/project_diff.rs": {
       "No uncommitted changes": "没有未提交的更改",
       "Uncommitted Changes": "未提交的更改"
+    },
+    "crates/git_ui/src/remote_output.rs": {
+      "Received {} file change{} from {}": "已从 {2} 接收 {0} 个文件更改{1:.0}",
+      "Fast forwarded from {}": "已从 {} 快进",
+      "Merged {} file change{} from {}": "已从 {2} 合并 {0} 个文件更改{1:.0}",
+      "Merged from {}": "已从 {} 合并"
     },
     "crates/git_ui/src/repository_selector.rs": {
       "Select a repository...": "选择仓库..."
@@ -3850,7 +3933,8 @@
       "Requires a Git repository in the project": "项目中需要有 Git 仓库",
       "Find a worktree or branch, or type to create…": "查找工作树或分支，或输入名称创建…",
       "Cannot create a named worktree in a project with multiple repositories": "无法在包含多个仓库的项目中创建命名工作树",
-      "This Window": null
+      "This Window": null,
+      "A worktree with this name already exists": "已存在同名的工作树"
     },
     "crates/go_to_line/src/go_to_line.rs": {
       "Go to line {target_line} ({offset:+} from current)": "转到第 {target_line} 行（相对当前行 {offset:+}）",
@@ -3863,6 +3947,14 @@
       "No keybinds found matching the entered keystrokes": "未找到与所输入按键匹配的快捷键",
       "No matches found for the provided query": "未找到符合查询的结果",
       "Keymap Editor": "键位映射编辑器"
+    },
+    "crates/language_core/src/toolchain.rs": {
+      "Subproject": "子项目",
+      "Project": "项目",
+      "Global": "全局",
+      "Available only in the subproject you're currently in.": "仅在你当前所在的子项目中可用。",
+      "Available in all locations in your current project.": "在当前项目的所有位置可用。",
+      "Available in all of your projects on this machine.": "在此计算机上的所有项目中可用。"
     },
     "crates/language_model_selector/src/language_model_selector.rs": {
       "Favorite": "收藏",
@@ -3940,6 +4032,22 @@
     "crates/line_ending_selector/src/line_ending_selector.rs": {
       "Select a line ending…": "选择行尾符…"
     },
+    "crates/lsp_command_selector/src/lsp_command_selector.rs": {
+      "Select a language server command…": "选择语言服务器命令…",
+      "Failed to execute LSP command {}: {error:#}": "执行 LSP 命令 {} 失败：{error:#}"
+    },
+    "crates/lsp_locations/src/lsp_locations.rs": {
+      "Filter references…": "筛选引用…",
+      "Filter definitions…": "筛选定义…",
+      "Filter declarations…": "筛选声明…",
+      "Filter implementations…": "筛选实现…",
+      "Filter type definitions…": "筛选类型定义…",
+      "No references found": "未找到引用",
+      "No definitions found": "未找到定义",
+      "No declarations found": "未找到声明",
+      "No implementations found": "未找到实现",
+      "No type definitions found": "未找到类型定义"
+    },
     "crates/markdown/src/markdown.rs": {
       "Unwrap Content": "取消内容换行",
       "Wrap Content": "内容换行"
@@ -3948,6 +4056,12 @@
       "Preview {title}": "预览 {title}",
       "Markdown Preview": null,
       "Show Source": "显示源代码"
+    },
+    "crates/oauth_callback_server/src/oauth_callback_server.rs": {
+      "Authorization Successful": "授权成功",
+      "You can close this tab and return to Zed.": "你可以关闭此标签页并返回 Zed。",
+      "Authorization Failed": "授权失败",
+      "Something went wrong. Please try again from Zed.": "出现错误。请从 Zed 中重试。"
     },
     "crates/onboarding/src/base_keymap_picker.rs": {
       "Select a base keymap...": "选择基础键位映射..."
@@ -3964,7 +4078,8 @@
       "New Window": null,
       "This Window": null,
       "Type a path…": "输入路径…",
-      "No such file or directory": "没有该文件或目录"
+      "No such file or directory": "没有该文件或目录",
+      "open this directory": "打开此目录"
     },
     "crates/openai_subscribed/src/openai_subscribed.rs": {
       "Failed to save credentials. Please try again.": "保存凭据失败。请重试。",
@@ -4012,7 +4127,8 @@
       "\n\n1 of these has unsaved changes, which will be lost.": "\n\n其中 1 个有未保存的更改，这些更改将会丢失。",
       "\n\n{dirty_buffers} of these have unsaved changes, which will be lost.": "\n\n其中 {dirty_buffers} 个有未保存的更改，这些更改将会丢失。",
       "Download": "下载",
-      "Project Panel": null
+      "Project Panel": null,
+      "{} is not shared by the host. This could be because it has been marked as `private`": "主机未共享 {}。这可能是因为它已被标记为 `private`"
     },
     "crates/project_panel/src/undo.rs": {
       "Undo Failed": "撤销失败",
@@ -4041,10 +4157,14 @@
       "View Server Options": "查看服务器选项",
       "Open": null,
       "Select": null,
-      "Copied server address ({}) to clipboard": "已将服务器地址（{}）复制到剪贴板"
+      "Copied server address ({}) to clipboard": "已将服务器地址（{}）复制到剪贴板",
+      "could not parse: {:?}": "无法解析：{:?}"
     },
     "crates/recent_projects/src/sidebar_recent_projects.rs": {
       "Search projects…": "搜索项目…"
+    },
+    "crates/recent_projects/src/wsl_picker.rs": {
+      "Enter WSL distro name": "输入 WSL 发行版名称"
     },
     "crates/remote_connection/src/remote_connection.rs": {
       "Connecting": "正在连接",
@@ -4060,6 +4180,11 @@
     },
     "crates/repl/src/notebook/notebook_ui.rs": {
       "Select Kernel": null
+    },
+    "crates/repl/src/outputs.rs": {
+      "Failed to parse JSON": "解析 JSON 失败",
+      "Failed to load image: {}": "加载图片失败：{}",
+      "Unsupported media type": "不支持的媒体类型"
     },
     "crates/repl/src/repl_sessions_ui.rs": {
       "To start interactively running code in your editor, you need to install and configure Jupyter kernels.": "要在编辑器中交互式运行代码，你需要安装并配置 Jupyter 内核。",
@@ -4148,7 +4273,8 @@
       "Max Output Tokens": null,
       "Max Tokens": null,
       "Max Completion Tokens": null,
-      "Add {}-Compatible Provider": "添加 {} 兼容提供商"
+      "Add {}-Compatible Provider": "添加 {} 兼容提供商",
+      "{name} must be a number": "{name}必须是数字"
     },
     "crates/settings_ui/src/pages/mcp_servers_page.rs": {
       "Optional OAuth client ID": "可选的 OAuth 客户端 ID",
@@ -4157,7 +4283,10 @@
       "Environment Variables": null,
       "Environment variables provided to the server process.": "提供给服务器进程的环境变量。",
       "Headers": "请求头",
-      "Invalid URL in settings.": "设置中的 URL 无效。"
+      "Invalid URL in settings.": "设置中的 URL 无效。",
+      "HTTP headers sent with each request to the server.": "每次向服务器发送请求时附带的 HTTP 请求头。",
+      "A server named \"{}\" already exists.": "名为“{}”的服务器已存在。",
+      "Timeout must be a positive whole number of seconds.": "超时必须是正整数秒数。"
     },
     "crates/settings_ui/src/pages/sandbox_settings.rs": {
       "Allowed Domains": "允许的域名",
@@ -4167,13 +4296,22 @@
       "Add an absolute path (e.g. /path/to/directory)…": "添加绝对路径（例如 /path/to/directory）…",
       "Domain cannot be empty.": "域名不能为空。",
       "Wildcards are only allowed as a leading label, e.g. *.github.com.": "通配符只能用作最前面的标签，例如 *.github.com。",
-      "Not a valid domain. Use a domain like github.com or *.npmjs.org.": "域名无效。请使用类似 github.com 或 *.npmjs.org 的域名。"
+      "Not a valid domain. Use a domain like github.com or *.npmjs.org.": "域名无效。请使用类似 github.com 或 *.npmjs.org 的域名。",
+      "Each entry is an exact domain (github.com) or a leading-*. subdomain wildcard (*.npmjs.org). IP addresses and local domains are not allowed.": "每个条目是精确域名（github.com）或以 *. 开头的子域名通配符（*.npmjs.org）。不允许使用 IP 地址和本地域名。",
+      "IP addresses and local domains aren't allowed; enter a domain like github.com.": "不允许使用 IP 地址和本地域名；请输入类似 github.com 的域名。"
     },
     "crates/settings_ui/src/pages/skill_creator.rs": {
       "Body is required.": "内容为必填项。",
       "Couldn't read shared skill: {err}": "无法读取共享的技能：{err}",
       "Saving…": "正在保存…",
       "Save Skill": "保存技能"
+    },
+    "crates/settings_ui/src/pages/skills_setup.rs": {
+      "project": "项目",
+      "global": "全局",
+      "used in this project": "在此项目中使用",
+      "on the remote machine": "位于远程计算机",
+      "on this machine": "位于此计算机"
     },
     "crates/settings_ui/src/pages/tool_permissions_setup.rs": {
       "Terminal": null,
@@ -4203,7 +4341,14 @@
       "Deny": null,
       "Confirm": null,
       "Invalid regex: {err}. Pattern saved but will block this tool until fixed or removed.": "无效的正则表达式：{err}。模式已保存，但在修复或移除之前会阻止此工具。",
-      "Add regex pattern…": "添加正则表达式模式…"
+      "Add regex pattern…": "添加正则表达式模式…",
+      "1 rule": "1 条规则",
+      "{} rules": "{} 条规则",
+      "`rm -rf` commands are always blocked when run on `$HOME`, `~`, `.`, `..`, or `/`": "对 `$HOME`、`~`、`.`、`..` 或 `/` 执行的 `rm -rf` 命令始终会被阻止",
+      "Note: custom tool permissions only apply to the Zed native agent and don’t extend to external agents connected through the Agent Client Protocol (ACP).": "注意：自定义工具权限仅适用于 Zed 原生智能体，不适用于通过智能体客户端协议（ACP）连接的外部智能体。",
+      "Patterns are matched against each command in the input. Commands chained with &&, ||, ;, or pipes are split and checked individually.": "模式会与输入中的每条命令进行匹配。用 &&、||、; 或管道连接的命令会被拆分并逐条检查。",
+      "Patterns are matched independently against the source path and the destination path. Enter either path below to test.": "模式会分别与源路径和目标路径进行匹配。在下方输入任一路径进行测试。",
+      "A pattern with that name already exists in this rule list.": "此规则列表中已存在同名模式。"
     },
     "crates/settings_ui/src/settings_ui.rs": {
       "User": null,
@@ -4223,7 +4368,9 @@
       "Import Threads": null,
       "Threads found from other channels": "发现来自其他通道的会话",
       "Import Threads from Other Channels": "从其他通道导入会话",
-      "Workspace Info": null
+      "Workspace Info": null,
+      "No model is configured for summarizing thread titles.": "未配置用于总结会话标题的模型。",
+      "Failed to regenerate thread title.": "重新生成会话标题失败。"
     },
     "crates/snippets_ui/src/snippets_ui.rs": {
       "Select snippet scope...": "选择代码片段范围..."
@@ -4235,13 +4382,17 @@
       "Search all tabs…": "搜索所有标签页…",
       "No tabs": "没有标签页"
     },
+    "crates/tabular_data_preview/src/parser.rs": {
+      "Preview requires a single file": "预览需要单个文件"
+    },
     "crates/tabular_data_preview/src/renderer/row_identifiers.rs": {
       "Showing file line numbers.\nClick to show sequential row numbers.": "正在显示文件行号。\n点击显示连续行号。",
       "Showing sequential row numbers.\nClick to show file line numbers.": "正在显示连续行号。\n点击显示文件行号。"
     },
     "crates/tabular_data_preview/src/renderer/settings.rs": {
       "Choose vertical text alignment within cells": "选择单元格内文本的垂直对齐方式",
-      "Choose how filter values are sorted in the filter menu": "选择筛选菜单中筛选值的排序方式"
+      "Choose how filter values are sorted in the filter menu": "选择筛选菜单中筛选值的排序方式",
+      "When enabled, row height grows to show all content. When disabled, only the first line is visible — hover a cell to see the rest.": "启用后，行高会增大以显示全部内容。禁用后仅显示第一行，将鼠标悬停在单元格上可查看其余内容。"
     },
     "crates/tabular_data_preview/src/renderer/table_cell.rs": {
       "Right click to copy content": "右键点击复制内容"
@@ -4270,7 +4421,23 @@
       "Yesterday": "昨天",
       "Today at {}": "今天 {}",
       "Yesterday at {}": "昨天 {}",
-      "Just now": "刚刚"
+      "Just now": "刚刚",
+      "1 minute ago": "1 分钟前",
+      "{} minutes ago": "{} 分钟前",
+      "1 hour ago": "1 小时前",
+      "{} hours ago": "{} 小时前",
+      "{} days ago": "{} 天前",
+      "1 week ago": "1 周前",
+      "{} weeks ago": "{} 周前",
+      "1 month ago": "1 个月前",
+      "{} months ago": "{} 个月前",
+      "{years} years ago": "{years} 年前",
+      "year": "年",
+      "years": "年",
+      "month": "个月",
+      "months": "个月",
+      "{years} {year_unit} ago": "{years} {year_unit}前",
+      "{years} {year_unit}, {months} {month_unit} ago": "{years} {year_unit} {months} {month_unit}前"
     },
     "crates/title_bar/src/collab.rs": {
       "Excellent": "极佳",
@@ -4280,7 +4447,8 @@
       "Latency": "延迟",
       "Jitter": "抖动",
       "Packet loss": "丢包",
-      "Input lag": "输入延迟"
+      "Input lag": "输入延迟",
+      "{:?}\n\nPlease check that you have given Zed permissions to record your screen in Settings.": "{:?}\n\n请检查是否已在“设置”中授予 Zed 屏幕录制权限。"
     },
     "crates/title_bar/src/plan_chip.rs": {
       "Free": null,
@@ -4309,7 +4477,10 @@
       "Server has an error.": "服务器出现错误。",
       "Authentication Required.": "需要身份验证。",
       "Client Secret Required.": "需要客户端密钥。",
-      "Waiting for Authorization…": "正在等待授权…"
+      "Waiting for Authorization…": "正在等待授权…",
+      "{label} was installed from an extension.": "{label} 是从扩展安装的。",
+      "{label} was installed from the ACP registry.": "{label} 是从 ACP 注册表安装的。",
+      "{label} was configured manually.": "{label} 是手动配置的。"
     },
     "crates/ui/src/components/collab/update_button.rs": {
       "Checking for Zed Updates…": "正在检查 Zed 更新…",
@@ -4330,6 +4501,9 @@
     },
     "crates/vim/src/normal/paste.rs": {
       "Nothing in register {}": "寄存器 {} 中没有内容"
+    },
+    "crates/which_key/src/pending_bindings.rs": {
+      "is waiting for more keys…": "正在等待更多按键…"
     },
     "crates/workspace/src/dock.rs": {
       "Left": null,
@@ -4352,7 +4526,9 @@
     "crates/workspace/src/pane.rs": {
       "Unpin Tab": null,
       "Close Tab": null,
-      "This buffer contains unsaved edits. Do you want to save it?": "此缓冲区包含未保存的编辑。要保存吗？"
+      "This buffer contains unsaved edits. Do you want to save it?": "此缓冲区包含未保存的编辑。要保存吗？",
+      "{} contains unsaved edits. Do you want to save it?": "{} 包含未保存的编辑。要保存吗？",
+      "{}\n.. and {} more": "{}\n.. 还有 {} 个"
     },
     "crates/workspace/src/security_modal.rs": {
       "Trust all single files": "信任所有单个文件",
@@ -4376,7 +4552,8 @@
       "Failed to load the database file.": "加载数据库文件失败。",
       "Update Zed to restore your workspace; until then, nothing is saved.": "请更新 Zed 以恢复工作区；在此之前不会保存任何内容。",
       "Check for Updates": null,
-      "File an Issue": "提交问题"
+      "File an Issue": "提交问题",
+      "{display_path} is inside a WSL filesystem, some features may not work unless you open it with WSL remote": "{display_path} 位于 WSL 文件系统中，除非通过 WSL 远程打开，否则部分功能可能无法使用"
     },
     "crates/x_ai_subscribed/src/x_ai_subscribed.rs": {
       "Failed to save credentials. Please try again.": "保存凭据失败。请重试。",
@@ -4423,7 +4600,10 @@
     "crates/zed/src/zed/quick_action_bar/repl_menu.rs": {
       "Select Kernel": null,
       "Restarting {}": "正在重启 {}",
-      "Auto-restarting {}": "正在自动重启 {}"
+      "Auto-restarting {}": "正在自动重启 {}",
+      "{} is starting": "{} 正在启动",
+      "{} is shutting down": "{} 正在关闭",
+      "{} state unknown": "{} 状态未知"
     }
   }
 }

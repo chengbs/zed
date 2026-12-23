@@ -2616,7 +2616,7 @@ impl ConversationView {
         {
             pending_auth_method.take();
             *description = Some(agent_error_markdown(
-                format!("Sign-in did not complete: {message}").into(),
+                format!("登录未完成：{message}").into(),
                 connection.protocol_version(),
                 cx,
             ));
@@ -3439,13 +3439,10 @@ impl ConversationView {
         let (heading_label, description_label) = (
             format!("请升级 {} 以配合 Zed 使用", self.agent.agent_id()),
             if version.is_empty() {
-                format!(
-                    "Currently using {}, which does not report a valid --version",
-                    path,
-                )
+                format!("当前使用 {}，它未报告有效的 --version", path,)
             } else {
                 format!(
-                    "Currently using {}, which is only version {} (need at least {minimum_version})",
+                    "当前使用 {}，其版本仅为 {}（至少需要 {minimum_version}）",
                     path, version
                 )
             },
@@ -3870,7 +3867,7 @@ impl ConversationView {
                 .and_then(|active| active.read(cx).model_selector.clone())
                 .and_then(|selector| selector.read(cx).active_model(cx))
                 .map(|model| model.name.clone())
-                .unwrap_or_else(|| SharedString::from("The model"))
+                .unwrap_or_else(|| SharedString::from("模型"))
         } else {
             // ACP agent - use the agent name (e.g., "Claude Agent", "Gemini CLI")
             self.agent.agent_id().0

@@ -1606,7 +1606,7 @@ impl RemoteServerProjects {
             Err(e) => {
                 self.mode = Mode::CreateRemoteServer(CreateRemoteServer {
                     address_editor: editor,
-                    address_error: Some(format!("could not parse: {:?}", e).into()),
+                    address_error: Some(format!("无法解析：{:?}", e).into()),
                     ssh_prompt: None,
                     _creating: None,
                 });

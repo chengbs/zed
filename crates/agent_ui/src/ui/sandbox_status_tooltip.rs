@@ -231,7 +231,7 @@ impl Component for SandboxStatusTooltip {
                 SandboxRow::domain("*.npmjs.org"),
             ]));
 
-        let thread_section = SandboxSection::new("Allowed for this thread:")
+        let thread_section = SandboxSection::new("此会话允许：")
             .group(SandboxGroup::new("写入权限").row(SandboxRow::path("/Users/you/project/build")))
             .group(SandboxGroup::new("网络权限").row(SandboxRow::message("无")));
 

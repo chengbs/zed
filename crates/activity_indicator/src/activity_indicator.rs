@@ -719,7 +719,9 @@ impl ActivityIndicator {
         Some(Content {
             icon: ActivityIcon::Icon(IconName::Info),
             message: "部分文件索引".to_string(),
-            tooltip_message: Some("Directories outside of git repositories and deeper than the `file_scan_depth` setting will be indexed on demand.".to_string()),
+            tooltip_message: Some(
+                "git 仓库之外且深度超过 `file_scan_depth` 设置的目录将按需索引。".to_string(),
+            ),
             on_click: Some(Arc::new(|this, _, cx| {
                 this.deferred_scan_message = DeferredScanMessage::Dismissed;
                 cx.notify();
