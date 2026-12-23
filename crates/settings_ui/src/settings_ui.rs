@@ -1826,6 +1826,11 @@ impl SettingsUiFile {
     }
 }
 
+// Chinese is written without spaces between words, so a query can match anywhere in a run of text.
+fn word_matches(word: &str, query_word: &str) -> bool {
+    word.starts_with(query_word) || (!query_word.is_ascii() && word.contains(query_word))
+}
+
 impl SettingsWindow {
     fn new(
         original_window: Option<WindowHandle<MultiWorkspace>>,
@@ -2404,7 +2409,7 @@ impl SettingsWindow {
                             query_words.iter().all(|query_word| {
                                 doc.words
                                     .iter()
-                                    .any(|doc_word| doc_word.starts_with(query_word))
+                                    .any(|doc_word| word_matches(doc_word, query_word))
                             })
                         })
                         .map(|doc| doc.id)
@@ -2501,6 +2506,7 @@ impl SettingsWindow {
                                 header_str,
                                 item.title,
                                 item.description,
+                                json_path.unwrap_or_default(),
                             ]),
                         });
                         push_candidates(&mut fuzzy_match_candidates, key_index, item.title);
@@ -2740,7 +2746,7 @@ impl SettingsWindow {
                     .filter(|query_word| {
                         title_lower
                             .split_whitespace()
-                            .any(|title_word| title_word.starts_with(*query_word))
+                            .any(|title_word| word_matches(title_word, query_word))
                     })
                     .count();
                 (logical_index, index, matching_words)
@@ -2765,7 +2771,7 @@ impl SettingsWindow {
                     query_words.iter().all(|query_word| {
                         title_lower
                             .split_whitespace()
-                            .any(|title_word| title_word.starts_with(query_word))
+                            .any(|title_word| word_matches(title_word, query_word))
                     })
                 }
                 _ => false,
@@ -6100,6 +6106,35 @@ pub mod test {
                 header.top(),
                 settings_window.list_state.viewport_bounds().top()
             );
+        });
+    }
+
+    #[gpui::test]
+    fn search_matches_inside_chinese_titles(cx: &mut gpui::TestAppContext) {
+        let (settings_window, cx) = cx.add_window_view(|window, cx| {
+            register_settings(cx);
+            let mut settings_window = parse("v Page*\n- Section", window, cx);
+            settings_window.pages[0].items = vec![
+                SettingsPageItem::SectionHeader("Section"),
+                test_action_link("编辑器字体", None),
+                test_action_link("主题", None),
+            ]
+            .into_boxed_slice();
+            settings_window.build_filter_table();
+            settings_window.build_navbar(cx);
+            settings_window.build_content_handles(window, cx);
+            settings_window.build_search_index();
+            settings_window
+        });
+        settings_window.update_in(cx, |settings_window, window, cx| {
+            settings_window
+                .search_bar
+                .update(cx, |editor, cx| editor.set_text("字体", window, cx));
+            settings_window.update_matches(cx);
+        });
+        cx.run_until_parked();
+        settings_window.read_with(cx, |settings_window, _| {
+            assert_eq!(settings_window.filter_table[0], [true, true, false]);
         });
     }
 
