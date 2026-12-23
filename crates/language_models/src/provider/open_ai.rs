@@ -371,10 +371,8 @@ impl LanguageModelProvider for OpenAiLanguageModelProvider {
 
     fn fast_mode_confirmation(&self, _cx: &App) -> Option<FastModeConfirmation> {
         Some(FastModeConfirmation {
-            title: "Enable Fast Mode for OpenAI?".into(),
-            message: "Fast mode sends requests using OpenAI's Priority processing tier, which \
-                targets significantly lower latency than the standard tier and is billed at a \
-                premium per-token rate."
+            title: "为 OpenAI 启用快速模式？".into(),
+            message: "快速模式使用 OpenAI 的 Priority 处理层级发送请求，其延迟目标明显低于标准层级，并按更高的单 token 价格计费。"
                 .into(),
         })
     }

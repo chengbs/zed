@@ -251,7 +251,7 @@ impl PickerDelegate for SettingsProfileSelectorDelegate {
     }
 
     fn placeholder_text(&self, _: &mut Window, _: &mut App) -> std::sync::Arc<str> {
-        "Select a settings profile...".into()
+        "选择设置配置集...".into()
     }
 
     fn match_count(&self) -> usize {
@@ -338,7 +338,7 @@ impl PickerDelegate for SettingsProfileSelectorDelegate {
                 .border_t_1()
                 .border_color(cx.theme().colors().border_variant)
                 .child(
-                    Button::new("settings-profile-preview", "Preview")
+                    Button::new("settings-profile-preview", "预览")
                         .when(self.preview.enabled, |button| button.color(Color::Accent))
                         .key_binding(
                             KeyBinding::for_action(&TogglePreview, cx).size(rems_from_px(12_f32)),
@@ -390,7 +390,7 @@ impl SettingsProfile {
 }
 
 fn display_name(profile: &SettingsProfile) -> String {
-    profile.name().unwrap_or("Disabled").to_owned()
+    profile.name().unwrap_or("已禁用").to_owned()
 }
 
 #[cfg(test)]

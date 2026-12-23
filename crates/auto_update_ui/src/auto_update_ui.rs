@@ -78,7 +78,7 @@ fn notify_release_notes_failed_to_show(
         fn primary_action(&self) -> ErrorAction {
             self.url
                 .clone()
-                .map(|url| ErrorAction::link("View in Browser", url))
+                .map(|url| ErrorAction::link("在浏览器中查看", url))
                 .unwrap_or_else(ErrorAction::dismiss)
         }
     }
@@ -211,17 +211,15 @@ fn announcement_for_version(version: &Version, cx: &App) -> Option<AnnouncementC
     }
 
     Some(AnnouncementContent {
-        heading: "Introducing Delta".into(),
-        description:
-            "Built on DeltaDB, so your threads and code stay in sync across machines and teammates."
-                .into(),
+        heading: "隆重推出 Delta".into(),
+        description: "基于 DeltaDB 构建，你的会话和代码可在不同设备和团队成员之间保持同步。".into(),
         bullet_items: vec![
-            "Made by the Zed team, with the same quality and performance".into(),
-            "Work with teammates and agents in the same thread, live or later".into(),
-            "Pick up your thread on the web or your phone, without committing or pushing".into(),
+            "由 Zed 团队打造，品质与性能一脉相承".into(),
+            "与队友和智能体在同一会话中协作，实时或稍后均可".into(),
+            "无需提交或推送，即可在网页或手机上继续会话".into(),
         ],
-        primary_action_label: "Try Delta".into(),
-        secondary_action_label: "Learn More".into(),
+        primary_action_label: "试用 Delta".into(),
+        secondary_action_label: "了解更多".into(),
         primary_action_url: "https://delta.dev/".into(),
         secondary_action_url: "https://delta.dev/docs/getting-started".into(),
     })
@@ -324,8 +322,8 @@ fn show_update_notification(cx: &mut App) {
             move |cx| {
                 let workspace_handle = cx.entity().downgrade();
                 cx.new(|cx| {
-                    MessageNotification::new(format!("Updated to {app_name} {}", version), cx)
-                        .primary_message("View Release Notes")
+                    MessageNotification::new(format!("已更新到 {app_name} {}", version), cx)
+                        .primary_message("查看发行说明")
                         .primary_on_click(move |window, cx| {
                             if let Some(workspace) = workspace_handle.upgrade() {
                                 workspace.update(cx, |workspace, cx| {

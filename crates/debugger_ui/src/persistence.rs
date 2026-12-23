@@ -69,24 +69,14 @@ impl DebuggerPaneItem {
     }
     pub(crate) fn tab_tooltip(self) -> SharedString {
         let tooltip = match self {
-            DebuggerPaneItem::Console => {
-                "Displays program output and allows manual input of debugger commands"
-            }
-            DebuggerPaneItem::Variables => {
-                "Shows current values of local and global variables in the current stack frame"
-            }
-            DebuggerPaneItem::BreakpointList => "Lists all active breakpoints set in the code",
-            DebuggerPaneItem::Frames => {
-                "Displays the call stack, letting you navigate between function calls"
-            }
-            DebuggerPaneItem::Modules => "Shows all modules or libraries loaded by the program",
-            DebuggerPaneItem::LoadedSources => {
-                "Lists all source files currently loaded and used by the debugger"
-            }
-            DebuggerPaneItem::Terminal => {
-                "Provides an interactive terminal session within the debugging environment"
-            }
-            DebuggerPaneItem::MemoryView => "Allows inspection of memory contents",
+            DebuggerPaneItem::Console => "显示程序输出，并允许手动输入调试器命令",
+            DebuggerPaneItem::Variables => "显示当前栈帧中局部变量和全局变量的当前值",
+            DebuggerPaneItem::BreakpointList => "列出代码中设置的所有活动断点",
+            DebuggerPaneItem::Frames => "显示调用栈，可在函数调用之间导航",
+            DebuggerPaneItem::Modules => "显示程序加载的所有模块或库",
+            DebuggerPaneItem::LoadedSources => "列出调试器当前加载和使用的所有源文件",
+            DebuggerPaneItem::Terminal => "在调试环境中提供交互式终端会话",
+            DebuggerPaneItem::MemoryView => "允许查看内存内容",
         };
         SharedString::new_static(tooltip)
     }

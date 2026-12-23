@@ -322,7 +322,7 @@ impl Render for CommitTooltip {
                     .scroll_handle(self.scroll_handle.clone())
                     .into_any()
             })
-            .unwrap_or("<no commit message>".into_any());
+            .unwrap_or("<无提交信息>".into_any());
 
         let pull_request = self
             .commit
@@ -465,7 +465,7 @@ impl Render for CommitTooltip {
                                         .child(Divider::vertical())
                                         .child(
                                             CopyButton::new("copy-commit-sha", full_sha)
-                                                .tooltip_label("Copy SHA"),
+                                                .tooltip_label("复制 SHA"),
                                         ),
                                 ),
                         ),
@@ -522,7 +522,7 @@ pub(crate) fn shallow_boundary_notice(
                     .child(
                         div().flex_1().min_w_0().child(
                             Label::new(
-                                "Shallow clone boundary: earlier history is missing, so these lines may come from an older commit.",
+                                "浅克隆边界：缺少更早的历史，因此这些行可能来自更早的提交。",
                             )
                             .size(LabelSize::Small)
                             .line_height_style(LineHeightStyle::UiLabel),
@@ -531,35 +531,25 @@ pub(crate) fn shallow_boundary_notice(
             )
             .when(can_fetch, |this| {
                 this.child(
-                    h_flex()
-                        .gap_2()
-                        .child(div().w(avatar_width))
-                        .child(
-                            Button::new(
-                                "fetch-unshallow",
-                                if in_flight {
-                                    "Fetching…"
-                                } else {
-                                    "Fetch Missing History"
-                                },
-                            )
-                            .style(ButtonStyle::Outlined)
-                            .label_size(LabelSize::Small)
-                            .disabled(in_flight)
-                            .tooltip(Tooltip::text(
-                                "Run `git fetch --unshallow` to download the full history",
-                            ))
-                            .on_click(move |_, window, cx| {
-                                cx.stop_propagation();
-                                fetch_unshallow(
-                                    repository.clone(),
-                                    workspace.clone(),
-                                    window,
-                                    cx,
-                                )
+                    h_flex().gap_2().child(div().w(avatar_width)).child(
+                        Button::new(
+                            "fetch-unshallow",
+                            if in_flight {
+                                "正在抓取…"
+                            } else {
+                                "抓取缺失的历史"
+                            },
+                        )
+                        .style(ButtonStyle::Outlined)
+                        .label_size(LabelSize::Small)
+                        .disabled(in_flight)
+                        .tooltip(Tooltip::text("运行 `git fetch --unshallow` 以下载完整历史"))
+                        .on_click(move |_, window, cx| {
+                            cx.stop_propagation();
+                            fetch_unshallow(repository.clone(), workspace.clone(), window, cx)
                                 .detach_and_log_err(cx);
-                            }),
-                        ),
+                        }),
+                    ),
                 )
             }),
     )
@@ -616,17 +606,14 @@ pub(crate) fn fetch_unshallow(
             match result {
                 Ok(_) => {
                     workspace.update(cx, |workspace, cx| {
-                        let toast = StatusToast::new(
-                            "Fetched the missing commit history",
-                            cx,
-                            |this, _| {
+                        let toast =
+                            StatusToast::new("已抓取缺失的提交历史", cx, |this, _| {
                                 this.icon(
                                     Icon::new(IconName::GitBranch)
                                         .size(IconSize::Small)
                                         .color(Color::Muted),
                                 )
-                            },
-                        );
+                            });
                         workspace.toggle_status_toast(toast, cx);
                     });
                     Ok(())

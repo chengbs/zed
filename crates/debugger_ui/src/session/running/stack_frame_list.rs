@@ -660,7 +660,7 @@ impl StackFrameList {
                                     }
                                 }))
                                 .tooltip(move |window, cx| {
-                                    Tooltip::text("Restart Stack Frame")(window, cx)
+                                    Tooltip::text("重启栈帧")(window, cx)
                                 }),
                             ),
                     )
@@ -725,7 +725,7 @@ impl StackFrameList {
                     .truncate()
                     .text_color(cx.theme().colors().text_muted)
                     .child(format!(
-                        "Show {} more{}",
+                        "再显示 {0} 个{1:.0}",
                         stack_frames.len(),
                         first_stack_frame
                             .source
@@ -908,8 +908,8 @@ impl StackFrameList {
 
     pub(crate) fn render_control_strip(&self) -> AnyElement {
         let tooltip_title = match self.list_filter {
-            StackFrameFilter::All => "Show stack frames from your project",
-            StackFrameFilter::OnlyUserFrames => "Show all stack frames",
+            StackFrameFilter::All => "显示项目中的栈帧",
+            StackFrameFilter::OnlyUserFrames => "显示所有栈帧",
         };
 
         h_flex()

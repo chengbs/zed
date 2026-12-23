@@ -275,11 +275,11 @@ pub(crate) fn render_skills_setup_page(
             if skills.is_empty() {
                 let message = match (&settings_window.current_file, &remote_host) {
                     (SettingsUiFile::User, Some(remote_host)) => {
-                        format!("No global skills installed on {remote_host}.")
+                        format!("{remote_host} 上未安装全局技能。")
                     }
-                    (SettingsUiFile::User, None) => "No global skills installed.".to_string(),
-                    (SettingsUiFile::Project(_), _) => "No project skills found.".to_string(),
-                    _ => "No skills available for this context.".to_string(),
+                    (SettingsUiFile::User, None) => "未安装全局技能。".to_string(),
+                    (SettingsUiFile::Project(_), _) => "未找到项目技能。".to_string(),
+                    _ => "此环境没有可用的技能。".to_string(),
                 };
 
                 this.px_8().items_center().justify_center().child(
@@ -288,7 +288,7 @@ pub(crate) fn render_skills_setup_page(
                         .gap_2()
                         .child(Label::new(message).color(Color::Muted))
                         .child(
-                            Button::new("open-skill-creator-empty", "Create a Skill")
+                            Button::new("open-skill-creator-empty", "创建技能")
                                 .tab_index(0_isize)
                                 .style(ButtonStyle::Outlined)
                                 .start_icon(
@@ -311,7 +311,7 @@ pub(crate) fn render_skills_setup_page(
                     .when_some(remote_host, |this, remote_host| {
                         this.child(
                             div().px_8().pb_1().child(
-                                Label::new(format!("Global skills on {remote_host}"))
+                                Label::new(format!("{remote_host} 上的全局技能"))
                                     .size(LabelSize::Small)
                                     .color(Color::Muted),
                             ),
@@ -390,7 +390,7 @@ fn render_skill_row(
             .shape(ui::IconButtonShape::Square)
             .icon_size(IconSize::Small)
             .icon_color(share_icon_color)
-            .tooltip(Tooltip::text("Copy Share Link"))
+            .tooltip(Tooltip::text("复制分享链接"))
             .visible_on_hover(&group)
             .on_click(cx.listener(move |settings_window, _event, _window, cx| {
                 copy_skill_share_link(&share_skill, remote_project.clone(), settings_window, cx)
@@ -436,7 +436,7 @@ fn render_skill_row(
                     )
                     .tab_index(0_isize)
                     .icon_size(IconSize::Small)
-                    .tooltip(Tooltip::text("Delete Skill"))
+                    .tooltip(Tooltip::text("删除技能"))
                     .on_click(cx.listener(
                         move |settings_window, _event, window, cx| {
                             let directory_path = directory_path.clone();
@@ -448,18 +448,16 @@ fn render_skill_row(
                             }
 
                             let prompt_message =
-                                format!("Delete the {skill_scope} skill \"{skill_name}\"?");
+                                format!("删除{skill_scope}技能“{skill_name}”？");
                             let prompt_detail = format!(
-                                "This will move {} to the trash. This skill is shared with other \
-                                 agent tools {shared_scope}, so it will no longer be available to \
-                                 them either.",
+                                "这会将 {} 移到废纸篓。此技能与其他智能体工具共享（{shared_scope}），因此它们也将无法再使用。",
                                 directory_path.compact().display(),
                             );
                             let answer = window.prompt(
                                 PromptLevel::Info,
                                 &prompt_message,
                                 Some(&prompt_detail),
-                                &["Delete", "Cancel"],
+                                &[gpui::PromptButton::new("删除"), gpui::PromptButton::cancel("取消")],
                                 cx,
                             );
 
@@ -488,7 +486,7 @@ fn render_skill_row(
                     )),
                 )
                 .child(
-                    Button::new(SharedString::from(format!("open-{}", skill.name)), "Open")
+                    Button::new(SharedString::from(format!("open-{}", skill.name)), "打开")
                         .tab_index(0_isize)
                         .style(ButtonStyle::OutlinedGhost)
                         .size(ButtonSize::Medium)

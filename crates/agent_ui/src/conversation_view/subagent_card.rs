@@ -142,18 +142,16 @@ impl SubagentStatus {
                         .filter(|message| !message.is_empty())
                         .map(|message| message.to_string().into()),
                 ),
-                Some(acp_v2::StopReason::MaxTokens) => (
-                    Self::Failed,
-                    Some("The subagent reached its token limit.".into()),
-                ),
+                Some(acp_v2::StopReason::MaxTokens) => {
+                    (Self::Failed, Some("子智能体已达到 token 上限。".into()))
+                }
                 Some(acp_v2::StopReason::MaxTurnRequests) => (
                     Self::Failed,
-                    Some("The subagent reached its limit of model requests.".into()),
+                    Some("子智能体已达到模型请求次数上限。".into()),
                 ),
-                Some(acp_v2::StopReason::Refusal) => (
-                    Self::Failed,
-                    Some("The subagent's model refused to continue.".into()),
-                ),
+                Some(acp_v2::StopReason::Refusal) => {
+                    (Self::Failed, Some("子智能体的模型拒绝继续。".into()))
+                }
                 _ => (Self::Idle, None),
             },
             _ => (Self::Unknown, None),
@@ -314,12 +312,12 @@ impl SubagentCardState {
             thread_title.or(label)
         };
         title.unwrap_or_else(|| match self.status {
-            SubagentStatus::Canceled => "Subagent Canceled".into(),
-            SubagentStatus::Failed => "Subagent Failed".into(),
+            SubagentStatus::Canceled => "子智能体已取消".into(),
+            SubagentStatus::Failed => "子智能体失败".into(),
             SubagentStatus::Running
             | SubagentStatus::Completed
             | SubagentStatus::Unknown
-            | SubagentStatus::Idle => "Spawning Agent…".into(),
+            | SubagentStatus::Idle => "正在启动智能体…".into(),
         })
     }
 

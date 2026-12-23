@@ -236,7 +236,7 @@ pub fn init(cx: &mut App) {
             open_bundled_file(
                 workspace,
                 asset_str::<Assets>("licenses.md"),
-                "Open Source License Attribution",
+                "开源许可证声明",
                 "Markdown",
                 window,
                 cx,
@@ -305,7 +305,7 @@ pub fn init(cx: &mut App) {
             open_bundled_file(
                 workspace,
                 settings::default_settings(),
-                "Default Settings",
+                "默认设置",
                 "JSON",
                 window,
                 cx,
@@ -317,7 +317,7 @@ pub fn init(cx: &mut App) {
             open_bundled_file(
                 workspace,
                 settings::default_keymap(),
-                "Default Key Bindings",
+                "默认快捷键",
                 "JSON",
                 window,
                 cx,
@@ -675,7 +675,7 @@ fn initialize_file_watcher(fs: &dyn Fs, window: &mut Window, cx: &mut Context<Wo
             PromptLevel::Critical,
             "Could not start inotify",
             Some(&message),
-            &["Troubleshoot and Quit"],
+            &[gpui::PromptButton::new("排查问题并退出")],
             cx,
         );
         cx.spawn(async move |_, cx| {
@@ -706,7 +706,7 @@ fn initialize_file_watcher(fs: &dyn Fs, window: &mut Window, cx: &mut Context<Wo
             PromptLevel::Critical,
             "Could not start ReadDirectoryChangesW",
             Some(&message),
-            &["Troubleshoot and Quit"],
+            &[gpui::PromptButton::new("排查问题并退出")],
             cx,
         );
         cx.spawn(async move |_, cx| {
@@ -754,9 +754,12 @@ fn show_software_emulation_warning_if_needed(
         );
         let prompt = window.prompt(
             PromptLevel::Critical,
-            "Unsupported GPU",
+            "不支持的 GPU",
             Some(&message),
-            &["Skip", "Troubleshoot and Quit"],
+            &[
+                gpui::PromptButton::new("跳过"),
+                gpui::PromptButton::new("排查问题并退出"),
+            ],
             cx,
         );
         cx.spawn(async move |_, cx| {
@@ -925,22 +928,18 @@ fn register_actions(
                 let project = workspace.project().clone();
                 // In a collab session the report buffer is visible to other
                 // participants, so attribute the data to this user's machine.
-                let reported_by = if project.read(cx).is_shared()
-                    || project.read(cx).is_via_collab()
-                {
-                    workspace
-                        .user_store()
-                        .read(cx)
-                        .current_user()
-                        .map(|user| user.username.to_string())
-                } else {
-                    None
-                };
-                let report_data = input_latency_ui::snapshot_input_latency_report(
-                    window,
-                    reported_by,
-                    cx,
-                );
+                let reported_by =
+                    if project.read(cx).is_shared() || project.read(cx).is_via_collab() {
+                        workspace
+                            .user_store()
+                            .read(cx)
+                            .current_user()
+                            .map(|user| user.username.to_string())
+                    } else {
+                        None
+                    };
+                let report_data =
+                    input_latency_ui::snapshot_input_latency_report(window, reported_by, cx);
                 cx.spawn_in(window, async move |workspace, cx| {
                     let report = cx
                         .background_spawn(async move {
@@ -954,10 +953,9 @@ fn register_actions(
                         buffer.set_text(report, cx);
                     });
                     workspace.update_in(cx, |workspace, window, cx| {
-                        let editor = cx
-                            .new(|cx| Editor::for_buffer(buffer, Some(project), window, cx));
-                        workspace
-                            .add_item_to_active_pane(Box::new(editor), None, true, window, cx);
+                        let editor =
+                            cx.new(|cx| Editor::for_buffer(buffer, Some(project), window, cx));
+                        workspace.add_item_to_active_pane(Box::new(editor), None, true, window, cx);
                     })
                 })
                 .detach_and_log_err(cx);
@@ -974,35 +972,22 @@ fn register_actions(
                 cx.spawn_in(window, async move |workspace, cx| {
                     let language = language.await.log_err();
                     let buffer = project
-                        .update(cx, |project, cx| {
-                            project.create_buffer(language, true, cx)
-                        })
+                        .update(cx, |project, cx| project.create_buffer(language, true, cx))
                         .await?;
                     buffer.update(cx, |buffer, cx| {
                         buffer.set_text(json, cx);
                     });
                     workspace.update_in(cx, |workspace, window, cx| {
-                        let title = "Accessibility Tree".to_string();
-                        let buffer = cx.new(|cx| {
-                            MultiBuffer::singleton(buffer, cx).with_title(title.clone())
-                        });
+                        let title = "无障碍树".to_string();
+                        let buffer = cx
+                            .new(|cx| MultiBuffer::singleton(buffer, cx).with_title(title.clone()));
                         let editor = cx.new(|cx| {
-                            let mut editor = Editor::for_multibuffer(
-                                buffer,
-                                Some(project),
-                                window,
-                                cx,
-                            );
+                            let mut editor =
+                                Editor::for_multibuffer(buffer, Some(project), window, cx);
                             editor.set_breadcrumb_header(title);
                             editor
                         });
-                        workspace.add_item_to_active_pane(
-                            Box::new(editor),
-                            None,
-                            true,
-                            window,
-                            cx,
-                        );
+                        workspace.add_item_to_active_pane(Box::new(editor), None, true, window, cx);
                     })
                 })
                 .detach_and_log_err(cx);
@@ -1064,7 +1049,7 @@ fn register_actions(
                 Err(e) => {
                     workspace.show_error(
                         format!(
-                            "Opening this URL in a browser failed because the URL is invalid: {}\n\nError was: {e}",
+                            "URL 无效，无法在浏览器中打开：{}\n\n错误信息：{e}",
                             action.url
                         ),
                         cx,
@@ -1176,10 +1161,9 @@ fn register_actions(
                 if action.persist {
                     update_settings_file(fs.clone(), cx, move |settings, cx| {
                         let ui_font_size = ThemeSettings::get_global(cx).ui_font_size(cx) + px(1.0);
-                        let _ = settings
-                            .theme
-                            .ui_font_size
-                            .insert(f32::from(theme_settings::clamp_font_size(ui_font_size)).into());
+                        let _ = settings.theme.ui_font_size.insert(
+                            f32::from(theme_settings::clamp_font_size(ui_font_size)).into(),
+                        );
                     });
                 } else {
                     theme_settings::adjust_ui_font_size(cx, |size| size + px(1.0));
@@ -1192,10 +1176,9 @@ fn register_actions(
                 if action.persist {
                     update_settings_file(fs.clone(), cx, move |settings, cx| {
                         let ui_font_size = ThemeSettings::get_global(cx).ui_font_size(cx) - px(1.0);
-                        let _ = settings
-                            .theme
-                            .ui_font_size
-                            .insert(f32::from(theme_settings::clamp_font_size(ui_font_size)).into());
+                        let _ = settings.theme.ui_font_size.insert(
+                            f32::from(theme_settings::clamp_font_size(ui_font_size)).into(),
+                        );
                     });
                 } else {
                     theme_settings::adjust_ui_font_size(cx, |size| size - px(1.0));
@@ -1221,10 +1204,9 @@ fn register_actions(
                     update_settings_file(fs.clone(), cx, move |settings, cx| {
                         let buffer_font_size =
                             ThemeSettings::get_global(cx).buffer_font_size(cx) + px(1.0);
-                        let _ = settings
-                            .theme
-                            .buffer_font_size
-                            .insert(f32::from(theme_settings::clamp_font_size(buffer_font_size)).into());
+                        let _ = settings.theme.buffer_font_size.insert(
+                            f32::from(theme_settings::clamp_font_size(buffer_font_size)).into(),
+                        );
                     });
                 } else {
                     theme_settings::increase_buffer_font_size(cx);
@@ -1238,10 +1220,9 @@ fn register_actions(
                     update_settings_file(fs.clone(), cx, move |settings, cx| {
                         let buffer_font_size =
                             ThemeSettings::get_global(cx).buffer_font_size(cx) - px(1.0);
-                        let _ = settings
-                            .theme
-                            .buffer_font_size
-                            .insert(f32::from(theme_settings::clamp_font_size(buffer_font_size)).into());
+                        let _ = settings.theme.buffer_font_size.insert(
+                            f32::from(theme_settings::clamp_font_size(buffer_font_size)).into(),
+                        );
                     });
                 } else {
                     theme_settings::decrease_buffer_font_size(cx);
@@ -1288,7 +1269,7 @@ fn register_actions(
                         Toast::new(
                             NotificationId::unique::<RegisterZedScheme>(),
                             format!(
-                                "zed:// links will now open in {}.",
+                                "zed:// 链接现在将在 {} 中打开。",
                                 ReleaseChannel::global(cx).display_name()
                             ),
                         ),
@@ -1298,7 +1279,7 @@ fn register_actions(
                 Ok(())
             })
             .detach_and_prompt_err(
-                "Error registering zed:// scheme",
+                "注册 zed:// 协议时出错",
                 window,
                 cx,
                 |_, _, _| None,
@@ -1357,7 +1338,8 @@ fn register_actions(
         })
         .register_action({
             move |workspace, _: &CloseProject, window, cx| {
-                let Some(window_handle) = window.window_handle().downcast::<MultiWorkspace>() else {
+                let Some(window_handle) = window.window_handle().downcast::<MultiWorkspace>()
+                else {
                     return;
                 };
                 let old_group_key = workspace.project_group_key(cx);
@@ -1638,14 +1620,14 @@ fn open_about_window(cx: &mut App) {
                             .child(Headline::new(self.message.clone()))
                             .when_some(self.commit.clone(), |this, commit| {
                                 this.child(
-                                    Label::new("Commit")
+                                    Label::new("提交")
                                         .color(Color::Muted)
                                         .size(LabelSize::XSmall),
                                 )
                                 .child(Label::new(commit).size(LabelSize::Small))
                             })
                             .child(
-                                Label::new("Version")
+                                Label::new("版本")
                                     .color(Color::Muted)
                                     .size(LabelSize::XSmall),
                             )
@@ -1663,7 +1645,7 @@ fn open_about_window(cx: &mut App) {
                                         window.remove_window();
                                     }))
                                     .child(
-                                        Button::new("ok", "OK")
+                                        Button::new("ok", "确定")
                                             .full_width()
                                             .style(ButtonStyle::OutlinedGhost)
                                             .toggle_state(ok_is_focused)
@@ -1683,7 +1665,7 @@ fn open_about_window(cx: &mut App) {
                                         },
                                     ))
                                     .child(
-                                        Button::new("copy", "Copy")
+                                        Button::new("copy", "复制")
                                             .full_width()
                                             .style(ButtonStyle::Tinted(TintColor::Accent))
                                             .toggle_state(copy_is_focused)
@@ -1735,7 +1717,7 @@ fn open_about_window(cx: &mut App) {
     let open_window = cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
-                title: Some("About Zed".into()),
+                title: Some("关于 Zed".into()),
                 appears_transparent: true,
                 traffic_light_position: Some(point(px(12.), px(12.))),
             }),
@@ -1801,9 +1783,12 @@ fn quit(_: &Quit, cx: &mut App) {
                 .update(cx, |_, window, cx| {
                     window.prompt(
                         PromptLevel::Info,
-                        "Are you sure you want to quit?",
+                        "确定要退出吗？",
                         None,
-                        &["Quit", "Cancel"],
+                        &[
+                            gpui::PromptButton::new("退出"),
+                            gpui::PromptButton::cancel("取消"),
+                        ],
                         cx,
                     )
                 })
@@ -1880,8 +1865,7 @@ fn open_log_file(workspace: &mut Workspace, window: &mut Window, cx: &mut Contex
                                 cx.new(|cx| {
                                     MessageNotification::new(
                                         format!(
-                                            "Unable to access/open log file at path \
-                                                    {}: {e:#}",
+                                            "无法访问/打开位于 {} 的日志文件：{e:#}",
                                             paths::log_file().display()
                                         ),
                                         cx,
@@ -1909,7 +1893,7 @@ fn open_log_file(workspace: &mut Workspace, window: &mut Window, cx: &mut Contex
                 buffer.set_text(log, cx);
             });
 
-            let buffer = cx.new(|cx| MultiBuffer::singleton(buffer, cx).with_title("Log".into()));
+            let buffer = cx.new(|cx| MultiBuffer::singleton(buffer, cx).with_title("日志".into()));
 
             let editor = cx
                 .new_window_entity(|window, cx| {
@@ -1962,8 +1946,8 @@ fn notify_settings_errors(result: settings::SettingsParseResult, is_user: bool, 
             } else {
                 show_app_notification(id, cx, move |cx| {
                     cx.new(|cx| {
-                        MessageNotification::new(format!("Invalid user settings file\n{error}"), cx)
-                            .primary_message("Open Settings File")
+                        MessageNotification::new(format!("无效的用户设置文件\n{error}"), cx)
+                            .primary_message("打开设置文件")
                             .primary_icon(IconName::Settings)
                             .primary_on_click(|window, cx| {
                                 window.dispatch_action(
@@ -1992,19 +1976,16 @@ fn notify_settings_errors(result: settings::SettingsParseResult, is_user: bool, 
             if !showed_parse_error {
                 show_app_notification(id, cx, move |cx| {
                     cx.new(|cx| {
-                        MessageNotification::new(
-                            format!(
-                                "Failed to migrate settings\n\
-                                {err}"
-                            ),
-                            cx,
-                        )
-                        .primary_message("Open Settings File")
-                        .primary_icon(IconName::Settings)
-                        .primary_on_click(|window, cx| {
-                            window.dispatch_action(zed_actions::OpenSettingsFile.boxed_clone(), cx);
-                            cx.emit(DismissEvent);
-                        })
+                        MessageNotification::new(format!("迁移设置失败\n{err}"), cx)
+                            .primary_message("打开设置文件")
+                            .primary_icon(IconName::Settings)
+                            .primary_on_click(|window, cx| {
+                                window.dispatch_action(
+                                    zed_actions::OpenSettingsFile.boxed_clone(),
+                                    cx,
+                                );
+                                cx.emit(DismissEvent);
+                            })
                     })
                 });
             }
@@ -2032,11 +2013,11 @@ fn init_global_config_error_notifications(cx: &mut App) {
             match result {
                 Ok(_) => dismiss_app_notification(&id, cx),
                 Err(error) => {
-                    let message = format!("Invalid global {file_kind} file\n{error}");
+                    let message = format!("无效的全局{file_kind}文件\n{error}");
                     show_app_notification(id, cx, move |cx| {
                         cx.new(|cx| {
                             MessageNotification::new(message.clone(), cx)
-                                .primary_message("Open File")
+                                .primary_message("打开文件")
                                 .primary_icon(IconName::Settings)
                                 .primary_on_click(move |window, cx| {
                                     on_click(window, cx);
@@ -2123,7 +2104,7 @@ pub fn watch_user_agents_md(fs: Arc<dyn fs::Fs>, cx: &mut App) {
         UserAgentsMdState::Error(message) => {
             let path = paths::agents_file().display().to_string();
             log::error!("Failed to load user AGENTS.md from {path}: {message}");
-            let body = format!("Failed to load {path}\n{message}");
+            let body = format!("加载 {path} 失败\n{message}");
             let notification_id = notification_id.clone();
             show_app_notification(notification_id, cx, move |cx| {
                 let body = body.clone();
@@ -2282,11 +2263,11 @@ fn show_keymap_file_json_error(
     cx: &mut App,
 ) {
     let message: SharedString =
-        format!("JSON parse error in keymap file. Bindings not reloaded.\n\n{error}").into();
+        format!("键位映射文件中存在 JSON 解析错误。未重新加载快捷键。\n\n{error}").into();
     show_app_notification(notification_id, cx, move |cx| {
         cx.new(|cx| {
             MessageNotification::new(message.clone(), cx)
-                .primary_message("Open Keymap File")
+                .primary_message("打开键位映射文件")
                 .primary_icon(IconName::Settings)
                 .primary_on_click(|window, cx| {
                     window.dispatch_action(zed_actions::OpenKeymapFile.boxed_clone(), cx);
@@ -2304,7 +2285,7 @@ fn show_keymap_file_load_error(
     show_markdown_app_notification(
         notification_id,
         error_message,
-        "Open Keymap File".into(),
+        "打开键位映射文件".into(),
         |window, cx| {
             window.dispatch_action(zed_actions::OpenKeymapFile.boxed_clone(), cx);
             cx.emit(DismissEvent);
@@ -2363,7 +2344,7 @@ fn reload_keymaps(cx: &mut App, mut user_key_bindings: Vec<KeyBinding>) {
     // On Windows, this is set in the `update_jump_list` method of the `HistoryManager`.
     #[cfg(not(target_os = "windows"))]
     cx.set_dock_menu(vec![gpui::MenuItem::action(
-        "New Window",
+        "新建窗口",
         workspace::NewWindow,
     )]);
     // todo: nicer api here?
@@ -2671,7 +2652,7 @@ fn open_local_file(
         struct NoOpenFolders;
 
         workspace.show_notification(NotificationId::unique::<NoOpenFolders>(), cx, |cx| {
-            cx.new(|cx| MessageNotification::new("This project has no folders open.", cx))
+            cx.new(|cx| MessageNotification::new("此项目没有打开的文件夹。", cx))
         });
         None
     }

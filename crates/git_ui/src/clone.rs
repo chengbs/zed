@@ -71,9 +71,12 @@ pub fn clone_and_open(
                 cx.update(|window, cx| {
                     window.prompt(
                         gpui::PromptLevel::Info,
-                        &format!("Git Clone: {}", repo_name),
+                        &format!("Git 克隆：{}", repo_name),
                         None,
-                        &["Add repo to project", "Open repo in new project"],
+                        &[
+                            gpui::PromptButton::new("将仓库添加到项目"),
+                            gpui::PromptButton::new("在新项目中打开仓库"),
+                        ],
                         cx,
                     )
                 })

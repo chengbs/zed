@@ -303,7 +303,7 @@ impl State {
 
                 this.update(cx, |state, cx| {
                     if state.model_catalog_generation == model_catalog_generation {
-                        let message = format!("Failed to load models: {error:#}");
+                        let message = format!("加载模型失败：{error:#}");
                         if state.last_model_catalog_error.as_deref() != Some(message.as_str()) {
                             state.last_model_catalog_error = Some(message.into());
                             cx.notify();
@@ -377,7 +377,7 @@ impl State {
                             this.update(cx, |state, cx| {
                                 state.sign_in_state = SignInState::Idle;
                                 state.last_auth_error =
-                                    Some("Failed to save credentials. Please try again.".into());
+                                    Some("保存凭据失败。请重试。".into());
                                 cx.notify();
                             })
                             .log_err();
@@ -388,7 +388,7 @@ impl State {
                     log::error!("ChatGPT subscription sign-in failed: {err:?}");
                     this.update(cx, |state, cx| {
                         state.sign_in_state = SignInState::Idle;
-                        state.last_auth_error = Some("Sign-in failed. Please try again.".into());
+                        state.last_auth_error = Some("登录失败。请重试。".into());
                         cx.notify();
                     })
                     .log_err();
@@ -730,7 +730,7 @@ async fn list_models(
     let request = HttpRequest::builder()
         .method(Method::GET)
         .uri(uri)
-        .header("Accept", "application/json")
+        .header("接受", "application/json")
         .header(
             "Authorization",
             format!("Bearer {}", credentials.access_token),
@@ -1037,8 +1037,7 @@ async fn get_fresh_credentials(
                         .update(cx, |s, cx| {
                             s.refresh_task = None;
                             s.credentials = None;
-                            s.last_auth_error =
-                                Some("Your session has expired. Please sign in again.".into());
+                            s.last_auth_error = Some("你的会话已过期。请重新登录。".into());
                             s.reset_model_catalog();
                             cx.notify();
                         })

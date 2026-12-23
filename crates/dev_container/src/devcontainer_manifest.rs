@@ -587,7 +587,7 @@ impl DevContainerManifest {
             let feature_json_path = &feature_dir.join("devcontainer-feature.json");
             if !self.fs.is_file(feature_json_path).await {
                 let message = format!(
-                    "No devcontainer-feature.json found in {:?}, no defaults to apply",
+                    "在 {:?} 中未找到 devcontainer-feature.json，没有可应用的默认值",
                     feature_json_path
                 );
                 log::error!("{message}");

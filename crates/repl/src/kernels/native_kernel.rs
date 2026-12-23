@@ -267,10 +267,10 @@ impl NativeRunningKernel {
                             return;
                         }
 
-                        format!("kernel process exited with status: {:?}", status)
+                        format!("内核进程已退出，状态：{:?}", status)
                     }
                     Err(err) => {
-                        format!("kernel process exited with error: {:?}", err)
+                        format!("内核进程已退出，错误：{:?}", err)
                     }
                 };
 

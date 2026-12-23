@@ -807,11 +807,11 @@ fn handle_file_permalink(
             }
             Err(err) => {
                 let action = if copy {
-                    "copy file permalink"
+                    "复制文件永久链接"
                 } else {
-                    "open file permalink"
+                    "打开文件永久链接"
                 };
-                let message = format!("Failed to {action}: {err}");
+                let message = format!("{action}失败：{err}");
                 anyhow::Result::<()>::Err(err).log_err();
 
                 workspace
@@ -3621,8 +3621,8 @@ impl Workspace {
             if path_prompt_options.prompt.is_none() {
                 path_prompt_options.prompt = match mode {
                     OpenPathPromptMode::SelectPath => None,
-                    OpenPathPromptMode::CurrentWindow => Some("Open in This Window"),
-                    OpenPathPromptMode::NewWindow => Some("Open in New Window"),
+                    OpenPathPromptMode::CurrentWindow => Some("在此窗口中打开"),
+                    OpenPathPromptMode::NewWindow => Some("在新窗口中打开"),
                 }
                 .map(SharedString::from);
             }
@@ -3930,9 +3930,12 @@ impl Workspace {
                     let answer = cx.update(|window, cx| {
                         window.prompt(
                             PromptLevel::Warning,
-                            "Do you want to leave the current call?",
+                            "要离开当前通话吗？",
                             None,
-                            &["Close window and hang up", "Cancel"],
+                            &[
+                                gpui::PromptButton::new("关闭窗口并挂断"),
+                                gpui::PromptButton::cancel("取消"),
+                            ],
                             cx,
                         )
                     })?;
@@ -4166,9 +4169,13 @@ impl Workspace {
                         );
                         window.prompt(
                             PromptLevel::Warning,
-                            "Do you want to save all changes in the following files?",
+                            "要保存以下文件中的所有更改吗？",
                             Some(&detail),
-                            &["Save all", "Discard all", "Cancel"],
+                            &[
+                                gpui::PromptButton::new("全部保存"),
+                                gpui::PromptButton::new("全部丢弃"),
+                                gpui::PromptButton::cancel("取消"),
+                            ],
                             cx,
                         )
                     })?;
@@ -4488,7 +4495,7 @@ impl Workspace {
     ) {
         let project = self.project.read(cx);
         if project.is_via_collab() {
-            self.show_error("You cannot add folders to someone else's project", cx);
+            self.show_error("你不能向他人的项目添加文件夹", cx);
             return;
         }
         let paths = self.prompt_for_open_path(
@@ -6958,7 +6965,7 @@ impl Workspace {
                     cx,
                 )
                 .detach_and_prompt_err(
-                    "Failed to join project",
+                    "加入项目失败",
                     window,
                     cx,
                     |error, _, _| Some(format!("{error:#}")),
@@ -8027,7 +8034,7 @@ impl Workspace {
             let msg = format!("{display_path} is inside a WSL filesystem, some features may not work unless you open it with WSL remote");
             cx.new(move |cx| {
                 MessageNotification::new(msg, cx)
-                    .primary_message("Open in WSL")
+                    .primary_message("在 WSL 中打开")
                     .primary_icon(IconName::FolderOpen)
                     .primary_on_click(move |window, cx| {
                         window.dispatch_action(Box::new(remote::OpenWslPath {
@@ -8607,25 +8614,25 @@ impl Workspace {
                             window,
                             cx,
                         )
-                        .detach_and_prompt_err("Failed to save", window, cx, |_, _, _| None);
+                        .detach_and_prompt_err("保存失败", window, cx, |_, _, _| None);
                 }))
                 .on_action(cx.listener(|workspace, _: &FormatAndSave, window, cx| {
                     workspace
                         .save_active_item(SaveIntent::FormatAndSave, window, cx)
-                        .detach_and_prompt_err("Failed to save", window, cx, |_, _, _| None);
+                        .detach_and_prompt_err("保存失败", window, cx, |_, _, _| None);
                 }))
                 .on_action(cx.listener(
                     |workspace, _: &SaveWithoutFormat, window, cx| {
                         workspace
                             .save_active_item(SaveIntent::SaveWithoutFormat, window, cx)
-                            .detach_and_prompt_err("Failed to save", window, cx, |_, _, _| None);
+                            .detach_and_prompt_err("保存失败", window, cx, |_, _, _| None);
                     },
                 ))
             })
             .on_action(cx.listener(|workspace, _: &SaveAs, window, cx| {
                 workspace
                     .save_active_item(SaveIntent::SaveAs, window, cx)
-                    .detach_and_prompt_err("Failed to save", window, cx, |_, _, _| None);
+                    .detach_and_prompt_err("保存失败", window, cx, |_, _, _| None);
             }))
             .on_action(
                 cx.listener(|workspace, _: &ActivatePreviousPane, window, cx| {
@@ -9178,9 +9185,9 @@ impl Workspace {
         // window. We only make it focusable in that case so it never adds a
         // hitbox or intercepts mouse focus for other users.
         let (dock_element_id, dock_label) = match position {
-            DockPosition::Left => ("left-dock", "Left dock"),
-            DockPosition::Right => ("right-dock", "Right dock"),
-            DockPosition::Bottom => ("bottom-dock", "Bottom dock"),
+            DockPosition::Left => ("left-dock", "左侧停靠栏"),
+            DockPosition::Right => ("right-dock", "右侧停靠栏"),
+            DockPosition::Bottom => ("bottom-dock", "底部停靠栏"),
         };
         let dock_is_open = dock.read(cx).is_open();
         let a11y_active = window.is_a11y_active();
@@ -9399,7 +9406,7 @@ impl Workspace {
         div()
             .id("editor-region")
             .role(gpui::Role::Main)
-            .aria_label("Editor")
+            .aria_label("编辑器")
             .when(window.is_a11y_active(), |this| {
                 this.track_focus(&self.region_focus_handles.editor)
             })
@@ -10252,7 +10259,7 @@ impl WorkspaceError for db::FileDbFailure {
     fn primary_message(&self) -> SharedString {
         match self {
             Self::NewerVersion => "A newer version of Zed changed the database.",
-            Self::Other => "Failed to load the database file.",
+            Self::Other => "加载数据库文件失败。",
         }
         .into()
     }
@@ -10260,7 +10267,7 @@ impl WorkspaceError for db::FileDbFailure {
     fn secondary_message(&self) -> Option<SharedString> {
         match self {
             Self::NewerVersion => {
-                Some("Update Zed to restore your workspace; until then, nothing is saved.".into())
+                Some("请更新 Zed 以恢复工作区；在此之前不会保存任何内容。".into())
             }
             Self::Other => None,
         }
@@ -10268,10 +10275,8 @@ impl WorkspaceError for db::FileDbFailure {
 
     fn primary_action(&self) -> ErrorAction {
         match self {
-            Self::NewerVersion => ErrorAction::new("Check for Updates", Check),
-            Self::Other => {
-                ErrorAction::new("File an Issue", FileBugReport).with_icon(IconName::Plus)
-            }
+            Self::NewerVersion => ErrorAction::new("检查更新", Check),
+            Self::Other => ErrorAction::new("提交问题", FileBugReport).with_icon(IconName::Plus),
         }
     }
 
@@ -10431,7 +10436,7 @@ impl Render for Workspace {
                         .track_focus(&self.titlebar_focus_handle)
                         .tab_group()
                         .role(gpui::Role::Toolbar)
-                        .aria_label("Title bar")
+                        .aria_label("标题栏")
                         .on_key_down(cx.listener(
                             |workspace, event: &gpui::KeyDownEvent, window, cx| {
                                 if event.keystroke.modifiers.modified() {
@@ -11337,9 +11342,12 @@ async fn join_channel_internal(
                 .update(cx, |_, window, cx| {
                     window.prompt(
                         PromptLevel::Warning,
-                        "Do you want to switch channels?",
-                        Some("Leaving this call will unshare your current project."),
-                        &["Yes, Join Channel", "Cancel"],
+                        "要切换频道吗？",
+                        Some("离开此通话将取消共享你的当前项目。"),
+                        &[
+                            gpui::PromptButton::new("是，加入频道"),
+                            gpui::PromptButton::cancel("取消"),
+                        ],
                         cx,
                     )
                 })?
@@ -11544,7 +11552,7 @@ pub fn join_channel(
                 active_window
                     .update(cx, |_, window, cx| {
                         let detail: SharedString = match err.error_code() {
-                            ErrorCode::SignedOut => "Please sign in to continue.".into(),
+                            ErrorCode::SignedOut => "请登录以继续。".into(),
                             ErrorCode::UpgradeRequired => concat!(
                                 "Your are running an unsupported version of Zed. ",
                                 "Please update to continue."
@@ -11560,16 +11568,14 @@ pub fn join_channel(
                                 "Please ask someone to add you and try again."
                             )
                             .into(),
-                            ErrorCode::Disconnected => {
-                                "Please check your internet connection and try again.".into()
-                            }
-                            _ => format!("{}\n\nPlease try again.", err).into(),
+                            ErrorCode::Disconnected => "请检查网络连接后重试。".into(),
+                            _ => format!("{}\n\n请重试。", err).into(),
                         };
                         window.prompt(
                             PromptLevel::Critical,
-                            "Failed to join channel",
+                            "加入频道失败",
                             Some(&detail),
-                            &["OK"],
+                            &[gpui::PromptButton::ok("确定")],
                             cx,
                         )
                     })?
@@ -12163,7 +12169,7 @@ pub fn open_paths(
                 workspace.update(cx, |workspace, cx| {
                     for item in open_task.iter().flatten() {
                         if let Err(e) = item {
-                            workspace.show_error(format!("Error: {e}"), cx);
+                            workspace.show_error(format!("错误：{e}"), cx);
                         }
                     }
                 });
@@ -12497,7 +12503,7 @@ async fn open_remote_project_inner(
         for error in project_path_errors {
             if error.error_code() == proto::ErrorCode::DevServerProjectPathDoesNotExist {
                 if let Some(path) = error.error_tag("path") {
-                    workspace.show_error(format!("'{path}' does not exist"), cx)
+                    workspace.show_error(format!("“{path}”不存在"), cx)
                 }
             } else {
                 workspace.show_error(format!("{error}"), cx)
@@ -12655,9 +12661,12 @@ pub fn reload(cx: &mut App) {
             .update(cx, |_, window, cx| {
                 window.prompt(
                     PromptLevel::Info,
-                    "Are you sure you want to restart?",
+                    "确定要重启吗？",
                     None,
-                    &["Restart", "Cancel"],
+                    &[
+                        gpui::PromptButton::new("重启"),
+                        gpui::PromptButton::cancel("取消"),
+                    ],
                     cx,
                 )
             })

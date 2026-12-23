@@ -334,18 +334,19 @@ pub async fn open_remote_project(
                         window.prompt(
                             PromptLevel::Critical,
                             match connection_options {
-                                RemoteConnectionOptions::Ssh(_) => "Failed to connect over SSH",
-                                RemoteConnectionOptions::Wsl(_) => "Failed to connect to WSL",
-                                RemoteConnectionOptions::Docker(_) => {
-                                    "Failed to connect to Dev Container"
-                                }
+                                RemoteConnectionOptions::Ssh(_) => "通过 SSH 连接失败",
+                                RemoteConnectionOptions::Wsl(_) => "连接 WSL 失败",
+                                RemoteConnectionOptions::Docker(_) => "连接开发容器失败",
                                 #[cfg(any(test, feature = "test-support"))]
                                 RemoteConnectionOptions::Mock(_) => {
                                     "Failed to connect to mock server"
                                 }
                             },
                             Some(&format!("{e:#}")),
-                            &["Retry", "Cancel"],
+                            &[
+                                gpui::PromptButton::new("重试"),
+                                gpui::PromptButton::cancel("取消"),
+                            ],
                             cx,
                         )
                     })?
@@ -395,18 +396,19 @@ pub async fn open_remote_project(
                         window.prompt(
                             PromptLevel::Critical,
                             match connection_options {
-                                RemoteConnectionOptions::Ssh(_) => "Failed to connect over SSH",
-                                RemoteConnectionOptions::Wsl(_) => "Failed to connect to WSL",
-                                RemoteConnectionOptions::Docker(_) => {
-                                    "Failed to connect to Dev Container"
-                                }
+                                RemoteConnectionOptions::Ssh(_) => "通过 SSH 连接失败",
+                                RemoteConnectionOptions::Wsl(_) => "连接 WSL 失败",
+                                RemoteConnectionOptions::Docker(_) => "连接开发容器失败",
                                 #[cfg(any(test, feature = "test-support"))]
                                 RemoteConnectionOptions::Mock(_) => {
                                     "Failed to connect to mock server"
                                 }
                             },
                             Some(&format!("{e:#}")),
-                            &["Retry", "Cancel"],
+                            &[
+                                gpui::PromptButton::new("重试"),
+                                gpui::PromptButton::cancel("取消"),
+                            ],
                             cx,
                         )
                     })?

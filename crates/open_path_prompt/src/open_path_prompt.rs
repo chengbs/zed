@@ -170,9 +170,9 @@ impl OpenPathDelegate {
         }
         delegate.with_footer(Arc::new(move |_, cx| {
             let (primary_label, secondary_label) = if mode == OpenPathPromptMode::NewWindow {
-                ("New Window", "This Window")
+                ("新建窗口", "此窗口")
             } else {
-                ("This Window", "New Window")
+                ("此窗口", "新建窗口")
             };
             Some(
                 h_flex()
@@ -927,12 +927,13 @@ impl PickerDelegate for OpenPathDelegate {
                         self.should_dismiss = false;
                         let answer = window.prompt(
                             gpui::PromptLevel::Critical,
-                            &format!("{prompted_path:?} already exists. Do you want to replace it?"),
-                            Some(
-                                "A file or folder with the same name already exists. Replacing it will overwrite its current contents.",
-                            ),
-                            &["Replace", "Cancel"],
-                            cx
+                            &format!("{prompted_path:?} 已存在。要替换它吗？"),
+                            Some("已存在同名的文件或文件夹。替换将覆盖其当前内容。"),
+                            &[
+                                gpui::PromptButton::new("替换"),
+                                gpui::PromptButton::cancel("取消"),
+                            ],
+                            cx,
                         );
                         self.replace_prompt = cx.spawn_in(window, async move |picker, cx| {
                             let answer = answer.await.ok();
@@ -1086,7 +1087,7 @@ impl PickerDelegate for OpenPathDelegate {
                                 let label = if user_input.is_dir {
                                     label
                                 } else {
-                                    format!("{label} (replace)")
+                                    format!("{label}（替换）")
                                 };
                                 StyledText::new(label)
                                     .with_default_highlights(
@@ -1138,12 +1139,12 @@ impl PickerDelegate for OpenPathDelegate {
 
     fn no_matches_text(&self, _window: &mut Window, _cx: &mut App) -> Option<SharedString> {
         Some(match &self.directory_state {
-            DirectoryState::Create { .. } => SharedString::from("Type a path…"),
+            DirectoryState::Create { .. } => SharedString::from("输入路径…"),
             DirectoryState::List {
                 error: Some(error), ..
             } => error.clone(),
             DirectoryState::List { .. } | DirectoryState::None { .. } => {
-                SharedString::from("No such file or directory")
+                SharedString::from("没有该文件或目录")
             }
         })
     }

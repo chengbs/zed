@@ -389,10 +389,10 @@ impl WslRunningKernel {
                             return;
                         }
 
-                        format!("WSL kernel: kernel process exited with status: {:?}", status)
+                        format!("WSL 内核：内核进程已退出，状态：{:?}", status)
                     }
                     Err(err) => {
-                        format!("WSL kernel: kernel process exited with error: {:?}", err)
+                        format!("WSL 内核：内核进程已退出，错误：{:?}", err)
                     }
                 };
 

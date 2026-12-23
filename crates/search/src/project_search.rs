@@ -1065,19 +1065,17 @@ impl Render for ProjectSearchView {
             let model = self.entity.read(cx);
 
             let heading_text = match model.search_state {
-                SearchState::Running { .. } if model.search_state.no_results_so_far() => {
-                    "No Results"
-                }
+                SearchState::Running { .. } if model.search_state.no_results_so_far() => "没有结果",
                 SearchState::Running {
                     activity: SearchActivity::WaitingForScan,
                     ..
-                } => "Loading project…",
+                } => "正在加载项目…",
                 SearchState::Running {
                     activity: SearchActivity::Searching,
                     ..
-                } => "Searching…",
-                SearchState::Completed(SearchCompletion::NoResults) => "No Results",
-                _ => "Search All Files",
+                } => "正在搜索…",
+                SearchState::Completed(SearchCompletion::NoResults) => "没有结果",
+                _ => "搜索所有文件",
             };
 
             let heading_text = div()
@@ -1087,7 +1085,7 @@ impl Render for ProjectSearchView {
             let page_content: Option<AnyElement> = match model.search_state {
                 SearchState::Idle => Some(self.landing_text_minor(cx).into_any_element()),
                 _ if model.search_state.no_results_so_far() => Some(
-                    Label::new("No results found in this project for the provided query")
+                    Label::new("在此项目中未找到符合查询的结果")
                         .size(LabelSize::Small)
                         .into_any_element(),
                 ),
@@ -1132,7 +1130,7 @@ impl Item for ProjectSearchView {
             .is_empty()
             .not()
             .then(|| query_text.into())
-            .or_else(|| Some("Project Search".into()))
+            .or_else(|| Some("项目搜索".into()))
     }
 
     fn act_as_type<'a>(
@@ -1176,7 +1174,7 @@ impl Item for ProjectSearchView {
 
         last_query
             .filter(|query| !query.is_empty())
-            .unwrap_or_else(|| "Project Search".into())
+            .unwrap_or_else(|| "项目搜索".into())
     }
 
     fn telemetry_event_text(&self) -> Option<&'static str> {
@@ -1541,7 +1539,7 @@ impl ProjectSearchView {
             let mut editor = Editor::auto_height(1, 4, window, cx);
             // Align the query text with the single-line include/exclude inputs.
             editor.set_offset_content(false, cx);
-            editor.set_placeholder_text("Search all files…", window, cx);
+            editor.set_placeholder_text("搜索所有文件…", window, cx);
             editor.set_use_autoclose(false);
             editor.set_use_selection_highlight(false);
             editor.set_text(query_text, window, cx);
@@ -1942,11 +1940,15 @@ impl ProjectSearchView {
             let should_prompt_to_save = !skip_save_on_close && !will_autosave && is_dirty;
 
             let should_search = if should_prompt_to_save {
-                let options = &["Save", "Don't Save", "Cancel"];
+                let options = &[
+                    gpui::PromptButton::new("保存"),
+                    gpui::PromptButton::new("不保存"),
+                    gpui::PromptButton::cancel("取消"),
+                ];
                 let result_channel = this.update_in(cx, |_, window, cx| {
                     window.prompt(
                         gpui::PromptLevel::Warning,
-                        "Project search buffer contains unsaved edits. Do you want to save it?",
+                        "项目搜索缓冲区包含未保存的编辑。要保存吗？",
                         None,
                         options,
                         cx,
@@ -2526,16 +2528,16 @@ impl ProjectSearchView {
             .gap_1()
             .child(
                 Label::new(if EditorSettings::get_global(cx).search.search_on_type {
-                    "Start typing to search. For more options:"
+                    "开始输入以搜索。更多选项："
                 } else {
-                    "Hit enter to search. For more options:"
+                    "按回车搜索。更多选项："
                 })
                 .color(Color::Muted)
                 .mb_2(),
             )
             .child(render_landing_action_button(
                 "filter-paths",
-                "Include/exclude specific paths",
+                "包含/排除特定路径",
                 IconName::Filter,
                 &ToggleFilters,
                 focus_handle.clone(),
@@ -2544,7 +2546,7 @@ impl ProjectSearchView {
             ))
             .child(render_landing_action_button(
                 "find-replace",
-                "Find and replace",
+                "查找和替换",
                 IconName::Replace,
                 &ToggleReplace,
                 focus_handle.clone(),
@@ -2553,7 +2555,7 @@ impl ProjectSearchView {
             ))
             .child(render_landing_action_button(
                 "regex",
-                "Match with regex",
+                "使用正则表达式匹配",
                 IconName::Regex,
                 &ToggleRegex,
                 focus_handle.clone(),
@@ -2562,7 +2564,7 @@ impl ProjectSearchView {
             ))
             .child(render_landing_action_button(
                 "match-case",
-                "Match case",
+                "区分大小写",
                 IconName::CaseSensitive,
                 &ToggleCaseSensitive,
                 focus_handle.clone(),
@@ -2571,7 +2573,7 @@ impl ProjectSearchView {
             ))
             .child(render_landing_action_button(
                 "match-whole-words",
-                "Match whole words",
+                "全字匹配",
                 IconName::WholeWord,
                 &ToggleWholeWord,
                 focus_handle,
@@ -3142,7 +3144,7 @@ impl Render for ProjectSearchBar {
                     .active_match_index
                     .is_none()
                     .then_some(ActionButtonState::Disabled),
-                "Select Previous Match",
+                "选择上一个匹配项",
                 &SelectPreviousMatch,
                 query_focus.clone(),
                 cx,
@@ -3155,7 +3157,7 @@ impl Render for ProjectSearchBar {
                     .active_match_index
                     .is_none()
                     .then_some(ActionButtonState::Disabled),
-                "Select Next Match",
+                "选择下一个匹配项",
                 &SelectNextMatch,
                 query_focus.clone(),
                 cx,
@@ -3187,9 +3189,7 @@ impl Render for ProjectSearchBar {
                             }),
                     )
                     .when(limit_reached, |this| {
-                        this.tooltip(Tooltip::text(
-                            "Search Limits Reached\nTry narrowing your search",
-                        ))
+                        this.tooltip(Tooltip::text("已达到搜索上限\n请尝试缩小搜索范围"))
                     }),
             );
 
@@ -3199,9 +3199,7 @@ impl Render for ProjectSearchBar {
             .child(
                 IconButton::new("project-search-filter-button", IconName::Filter)
                     .shape(IconButtonShape::Square)
-                    .tooltip(|_window, cx| {
-                        Tooltip::for_action("Toggle Filters", &ToggleFilters, cx)
-                    })
+                    .tooltip(|_window, cx| Tooltip::for_action("切换筛选器", &ToggleFilters, cx))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.toggle_filters(window, cx);
                     }))
@@ -3214,12 +3212,7 @@ impl Render for ProjectSearchBar {
                     .tooltip({
                         let focus_handle = focus_handle.clone();
                         move |_window, cx| {
-                            Tooltip::for_action_in(
-                                "Toggle Filters",
-                                &ToggleFilters,
-                                &focus_handle,
-                                cx,
-                            )
+                            Tooltip::for_action_in("切换筛选器", &ToggleFilters, &focus_handle, cx)
                         }
                     }),
             )
@@ -3230,7 +3223,7 @@ impl Render for ProjectSearchBar {
                     .as_ref()
                     .map(|search| search.read(cx).replace_enabled)
                     .and_then(|enabled| enabled.then_some(ActionButtonState::Toggled)),
-                "Toggle Replace",
+                "切换替换",
                 &ToggleReplace,
                 focus_handle.clone(),
                 cx,
@@ -3241,9 +3234,9 @@ impl Render for ProjectSearchBar {
         let is_collapsed = search.results_editor.read(cx).has_any_buffer_folded(cx);
 
         let (icon, tooltip_label) = if is_collapsed {
-            (IconName::ChevronUpDown, "Expand All Search Results")
+            (IconName::ChevronUpDown, "展开所有搜索结果")
         } else {
-            (IconName::ChevronDownUp, "Collapse All Search Results")
+            (IconName::ChevronDownUp, "折叠所有搜索结果")
         };
 
         let expand_button = IconButton::new("project-search-collapse-expand", icon)
@@ -3284,7 +3277,7 @@ impl Render for ProjectSearchBar {
                     "project-search-replace-button",
                     IconName::ReplaceNext,
                     is_search_underway.then_some(ActionButtonState::Disabled),
-                    "Replace Next Match",
+                    "替换下一个匹配项",
                     &ReplaceNext,
                     focus_handle.clone(),
                     cx,
@@ -3294,7 +3287,7 @@ impl Render for ProjectSearchBar {
                     "project-search-replace-button",
                     IconName::ReplaceAll,
                     Default::default(),
-                    "Replace All Matches",
+                    "替换所有匹配项",
                     &ReplaceAll,
                     focus_handle,
                     cx,
@@ -3333,7 +3326,7 @@ impl Render for ProjectSearchBar {
                     IconButton::new("project-search-opened-only", IconName::FolderSearch)
                         .shape(IconButtonShape::Square)
                         .toggle_state(self.is_opened_only_enabled(cx))
-                        .tooltip(Tooltip::text("Only Search Open Files"))
+                        .tooltip(Tooltip::text("仅搜索打开的文件"))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.toggle_opened_only(window, cx);
                         })),

@@ -402,14 +402,14 @@ impl MemoryView {
         if !self.is_writing_memory {
             self.query_editor.update(cx, |this, cx| {
                 this.clear(window, cx);
-                this.set_placeholder_text("Write to Selected Memory Range", window, cx);
+                this.set_placeholder_text("写入所选内存范围", window, cx);
             });
             self.is_writing_memory = true;
             self.query_editor.focus_handle(cx).focus(window, cx);
         } else {
             self.query_editor.update(cx, |this, cx| {
                 this.clear(window, cx);
-                this.set_placeholder_text("Go to Memory Address / Expression", window, cx);
+                this.set_placeholder_text("转到内存地址/表达式", window, cx);
             });
             self.is_writing_memory = false;
         }
@@ -473,17 +473,24 @@ impl MemoryView {
                         // We cannot write memory with this adapter.
                         _ = self.workspace.update(cx, |this, cx| {
                             this.toggle_status_toast(
-                                StatusToast::new(format!(
-                                    "Debug Adapter `{adapter_name}` does not support writing to memory"
-                                ), cx, |this, cx| {
-                                    cx.spawn(async move |this, cx| {
-                                        cx.background_executor().timer(Duration::from_secs(2)).await;
-                                        _ = this.update(cx, |_, cx| {
-                                            cx.emit(DismissEvent)
-                                        });
-                                    }).detach();
-                                    this.icon(Icon::new(IconName::XCircle).size(IconSize::Small).color(Color::Error))
-                                }),
+                                StatusToast::new(
+                                    format!("调试适配器 `{adapter_name}` 不支持写入内存"),
+                                    cx,
+                                    |this, cx| {
+                                        cx.spawn(async move |this, cx| {
+                                            cx.background_executor()
+                                                .timer(Duration::from_secs(2))
+                                                .await;
+                                            _ = this.update(cx, |_, cx| cx.emit(DismissEvent));
+                                        })
+                                        .detach();
+                                        this.icon(
+                                            Icon::new(IconName::XCircle)
+                                                .size(IconSize::Small)
+                                                .color(Color::Error),
+                                        )
+                                    },
+                                ),
                                 cx,
                             );
                         });
@@ -632,14 +639,14 @@ impl MemoryView {
 
             let mut menu = menu.action_disabled_when(
                 range_too_large || *memory_unreadable,
-                "Go To Selected Address",
+                "转到所选地址",
                 GoToSelectedAddress.boxed_clone(),
             );
 
             if supports_data_breakpoints {
                 menu = menu.action_disabled_when(
                     *memory_unreadable,
-                    "Set Data Breakpoint",
+                    "设置数据断点",
                     ToggleDataBreakpoint { access_type: None }.boxed_clone(),
                 );
             }
@@ -850,12 +857,9 @@ fn render_single_memory_view_line(
 impl Render for MemoryView {
     fn render(&mut self, window: &mut ui::Window, cx: &mut ui::Context<Self>) -> impl IntoElement {
         let (icon, tooltip_text) = if self.is_writing_memory {
-            (IconName::Pencil, "Edit Memory at a Selected Address")
+            (IconName::Pencil, "编辑所选地址的内存")
         } else {
-            (
-                IconName::LocationEdit,
-                "Change Address of Currently Viewed Memory",
-            )
+            (IconName::LocationEdit, "更改当前查看的内存地址")
         };
 
         v_flex()

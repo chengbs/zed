@@ -269,16 +269,16 @@ impl TelemetryLogView {
         struct TelemetryLogReadError;
         cx.emit(TelemetryLogEvent::ShowToast(Toast::new(
             NotificationId::unique::<TelemetryLogReadError>(),
-            format!("Failed to read telemetry log: {}", error),
+            format!("读取遥测日志失败：{}", error),
         )));
     }
 
     fn show_parse_error_toast(&self, count: usize, cx: &mut Context<Self>) {
         struct TelemetryLogParseError;
         let message = if count == 1 {
-            "1 telemetry log entry failed to parse".to_string()
+            "1 条遥测日志解析失败".to_string()
         } else {
-            format!("{} telemetry log entries failed to parse", count)
+            format!("{} 条遥测日志解析失败", count)
         };
         cx.emit(TelemetryLogEvent::ShowToast(Toast::new(
             NotificationId::unique::<TelemetryLogParseError>(),
@@ -508,9 +508,9 @@ impl Render for TelemetryLogView {
                     .justify_center()
                     .items_center()
                     .child(if self.events.is_empty() {
-                        "No telemetry events recorded yet"
+                        "尚未记录遥测事件"
                     } else {
-                        "No events match the current filter"
+                        "没有匹配当前筛选条件的事件"
                     })
                     .into_any()
             } else {
@@ -537,7 +537,7 @@ impl TelemetryLogToolbarItemView {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let search_editor = cx.new(|cx| {
             let mut editor = editor::Editor::single_line(window, cx);
-            editor.set_placeholder_text("Filter events...", window, cx);
+            editor.set_placeholder_text("筛选事件...", window, cx);
             editor
         });
 
@@ -578,7 +578,7 @@ impl Render for TelemetryLogToolbarItemView {
             .child(
                 IconButton::new("clear_events", IconName::Trash)
                     .icon_size(IconSize::Small)
-                    .tooltip(Tooltip::text("Clear Events"))
+                    .tooltip(Tooltip::text("清除事件"))
                     .disabled(!has_events)
                     .on_click(cx.listener(move |_this, _, _window, cx| {
                         telemetry_log_clone.update(cx, |log, cx| {
@@ -589,7 +589,7 @@ impl Render for TelemetryLogToolbarItemView {
             .child(
                 IconButton::new("open_log_file", IconName::File)
                     .icon_size(IconSize::Small)
-                    .tooltip(Tooltip::text("Open Raw Log File"))
+                    .tooltip(Tooltip::text("打开原始日志文件"))
                     .on_click(|_, _window, cx| {
                         let path = Telemetry::log_file_path();
                         cx.open_url(&format!("file://{}", path.display()));

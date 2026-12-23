@@ -14,7 +14,7 @@ pub enum SandboxRow {
 impl SandboxRow {
     pub fn unrestricted_writes() -> Self {
         Self::message(format!(
-            "All paths except {}",
+            "除 {} 外的所有路径",
             agent::SANDBOX_WRITE_EXCEPTIONS
         ))
     }
@@ -174,7 +174,7 @@ impl RenderOnce for SandboxStatusTooltip {
         let content = match self {
             SandboxStatusTooltip::DisabledInSettings => v_flex()
                 .child(
-                    Label::new("You have sandboxing disabled in settings.")
+                    Label::new("你已在设置中禁用沙盒。")
                         .size(LabelSize::Small)
                         .color(Color::Muted),
                 )
@@ -183,7 +183,7 @@ impl RenderOnce for SandboxStatusTooltip {
                 .gap_1()
                 .child(div().opacity(0.5).child(settings.render(cx)))
                 .child(Divider::horizontal())
-                .child(Label::new("Sandboxing is disabled for this thread").size(LabelSize::Small))
+                .child(Label::new("此会话已禁用沙盒").size(LabelSize::Small))
                 .into_any_element(),
             SandboxStatusTooltip::Enabled { settings, thread } => v_flex()
                 .gap_2()
@@ -200,7 +200,7 @@ impl RenderOnce for SandboxStatusTooltip {
         v_flex()
             .w(rems_from_px(280_f32))
             .gap_1()
-            .child(Label::new("Sandboxing"))
+            .child(Label::new("沙盒"))
             .child(content)
     }
 }
@@ -221,28 +221,23 @@ impl Component for SandboxStatusTooltip {
     }
 
     fn preview(_window: &mut Window, cx: &mut App) -> AnyElement {
-        let settings_section = SandboxSection::new("Defined in your settings:")
-            .group(SandboxGroup::new("Write Access").rows([
+        let settings_section = SandboxSection::new("在设置中定义：")
+            .group(SandboxGroup::new("写入权限").rows([
                 SandboxRow::path("/Users/you/project"),
                 SandboxRow::path("/tmp (isolated)"),
             ]))
-            .group(SandboxGroup::new("Network Access").rows([
+            .group(SandboxGroup::new("网络权限").rows([
                 SandboxRow::domain("github.com"),
                 SandboxRow::domain("*.npmjs.org"),
             ]));
 
         let thread_section = SandboxSection::new("Allowed for this thread:")
-            .group(
-                SandboxGroup::new("Write Access").row(SandboxRow::path("/Users/you/project/build")),
-            )
-            .group(SandboxGroup::new("Network Access").row(SandboxRow::message("None")));
+            .group(SandboxGroup::new("写入权限").row(SandboxRow::path("/Users/you/project/build")))
+            .group(SandboxGroup::new("网络权限").row(SandboxRow::message("无")));
 
-        let unrestricted_section = SandboxSection::new("Defined in your settings:")
-            .group(SandboxGroup::new("Write Access").row(SandboxRow::unrestricted_writes()))
-            .group(
-                SandboxGroup::new("Network Access")
-                    .row(SandboxRow::message("All domains (unrestricted)")),
-            );
+        let unrestricted_section = SandboxSection::new("在设置中定义：")
+            .group(SandboxGroup::new("写入权限").row(SandboxRow::unrestricted_writes()))
+            .group(SandboxGroup::new("网络权限").row(SandboxRow::message("所有域名（不受限制）")));
 
         let container = || div().p_2().elevation_2(cx).max_w_112();
 

@@ -61,7 +61,7 @@ impl LspCommandSelector {
         let arguments_editor = cx.new(|cx| {
             let mut editor = Editor::single_line(window, cx);
             editor.set_placeholder_text(
-                "JSON arguments (42, {\"key\": \"value\"}, …) or plain text for one string",
+                "JSON 参数（42、{\"key\": \"value\"}、…），或用纯文本表示单个字符串",
                 window,
                 cx,
             );
@@ -354,7 +354,7 @@ impl PickerDelegate for LspCommandSelectorDelegate {
                         .gap_2()
                         .justify_between()
                         .child(
-                            Label::new("Arguments")
+                            Label::new("参数")
                                 .size(LabelSize::Small)
                                 .color(Color::Muted),
                         )
@@ -367,7 +367,7 @@ impl PickerDelegate for LspCommandSelectorDelegate {
                                     cx,
                                 ))
                                 .child(
-                                    Label::new("to switch focus")
+                                    Label::new("切换焦点")
                                         .size(LabelSize::Small)
                                         .color(Color::Muted),
                                 ),
@@ -377,7 +377,7 @@ impl PickerDelegate for LspCommandSelectorDelegate {
                 .map(|footer| match &self.execution {
                     Execution::Idle => footer,
                     Execution::Running { .. } => footer.child(
-                        Label::new("Executing command…")
+                        Label::new("正在执行命令…")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     ),

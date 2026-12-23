@@ -29,7 +29,7 @@ impl AgentRegistryPage {
         let registry_store = AgentRegistryStore::global(cx);
         let query_editor = cx.new(|cx| {
             let mut input = Editor::single_line(window, cx);
-            input.set_placeholder_text("Search agents...", window, cx);
+            input.set_placeholder_text("搜索智能体...", window, cx);
             input
         });
         let subscriptions = vec![
@@ -105,17 +105,17 @@ impl AgentRegistryPage {
         let store = self.registry_store.read(cx);
         let error = store.fetch_error();
         let message = if store.is_fetching() {
-            "Loading registry..."
+            "正在加载注册表..."
         } else if error.is_some() {
-            "Failed to load the agent registry. Please check your connection and try again."
+            "加载智能体注册表失败。请检查网络连接后重试。"
         } else {
             match (self.filter, self.search_query(cx).is_some()) {
-                (RegistryFilter::All, false) => "No agents available.",
-                (RegistryFilter::All, true) => "No agents match your search.",
-                (RegistryFilter::Installed, false) => "No installed agents.",
-                (RegistryFilter::Installed, true) => "No installed agents match your search.",
-                (RegistryFilter::NotInstalled, false) => "No uninstalled agents.",
-                (RegistryFilter::NotInstalled, true) => "No uninstalled agents match your search.",
+                (RegistryFilter::All, false) => "没有可用的智能体。",
+                (RegistryFilter::All, true) => "没有匹配的智能体。",
+                (RegistryFilter::Installed, false) => "没有已安装的智能体。",
+                (RegistryFilter::Installed, true) => "没有匹配的已安装智能体。",
+                (RegistryFilter::NotInstalled, false) => "没有未安装的智能体。",
+                (RegistryFilter::NotInstalled, true) => "没有匹配的未安装智能体。",
             }
         };
 
@@ -152,19 +152,14 @@ impl AgentRegistryPage {
             (
                 "repo",
                 IconName::Github,
-                "Visit Agent Repository",
+                "访问智能体仓库",
                 agent.repository(),
             ),
-            (
-                "website",
-                IconName::Link,
-                "Visit Agent Website",
-                agent.website(),
-            ),
+            ("website", IconName::Link, "访问智能体网站", agent.website()),
             (
                 "license",
                 IconName::FileTextOutlined,
-                "View Agent License or Terms of Service",
+                "查看智能体许可证或服务条款",
                 agent.license_url(),
             ),
         ]
@@ -179,8 +174,7 @@ impl AgentRegistryPage {
             version: agent.version().clone(),
             description: agent.description().clone(),
             icon,
-            warning: (!agent.supports_current_platform())
-                .then_some("Not supported on this platform"),
+            warning: (!agent.supports_current_platform()).then_some("不支持此平台"),
             action: Self::install_button(agent, cx),
             links,
         }

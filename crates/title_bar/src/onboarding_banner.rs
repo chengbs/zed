@@ -46,7 +46,7 @@ impl OnboardingBanner {
                 action,
                 icon_name,
                 label: label.into(),
-                subtitle: subtitle.or(Some(SharedString::from("Introducing:"))),
+                subtitle: subtitle.or(Some(SharedString::from("全新推出："))),
             },
             visible_when: None,
             dismissed: get_dismissed(source, cx),
@@ -163,12 +163,7 @@ impl Render for OnboardingBanner {
                             this.dismiss(cx)
                         }))
                         .tooltip(|_window, cx| {
-                            Tooltip::with_meta(
-                                "Close Announcement Banner",
-                                None,
-                                "It won't show again for this feature",
-                                cx,
-                            )
+                            Tooltip::with_meta("关闭公告横幅", None, "此功能的公告将不再显示", cx)
                         }),
                 ),
             );

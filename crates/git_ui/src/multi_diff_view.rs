@@ -264,7 +264,7 @@ impl MultiDiffView {
         } else {
             format!("{} files", self.file_count)
         };
-        format!("Diff ({suffix})").into()
+        format!("差异（{suffix}）").into()
     }
 }
 

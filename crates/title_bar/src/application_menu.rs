@@ -196,8 +196,8 @@ impl ApplicationMenu {
                         .style(ButtonStyle::Subtle)
                         .icon_size(IconSize::Small)
                         .tab_index(0isize)
-                        .aria_label("Application menu"),
-                        Tooltip::text("Open Application Menu"),
+                        .aria_label("应用程序菜单"),
+                        Tooltip::text("打开应用程序菜单"),
                     )
                     .with_handle(handle),
             )

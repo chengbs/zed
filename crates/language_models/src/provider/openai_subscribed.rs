@@ -17,7 +17,7 @@ use std::sync::Arc;
 use ui::{ConfiguredApiCard, prelude::*};
 
 const SUBSCRIPTION_DESCRIPTION: &str =
-    "Sign in with your ChatGPT Plus or Pro subscription to use OpenAI models in Zed's agent.";
+    "使用 ChatGPT Plus 或 Pro 订阅登录，即可在 Zed 智能体中使用 OpenAI 模型。";
 
 pub struct OpenAiSubscribedProvider {
     state: Entity<State>,
@@ -135,7 +135,7 @@ impl LanguageModelProvider for OpenAiSubscribedProvider {
         let title = if is_authenticated {
             None
         } else {
-            Some("Configure ChatGPT".into())
+            Some("配置 ChatGPT".into())
         };
         let description = if is_authenticated {
             None
@@ -175,10 +175,8 @@ impl LanguageModelProvider for OpenAiSubscribedProvider {
 
     fn fast_mode_confirmation(&self, _cx: &App) -> Option<FastModeConfirmation> {
         Some(FastModeConfirmation {
-            title: "Enable Fast Mode for OpenAI?".into(),
-            message: "Fast mode sends requests using OpenAI's Priority processing tier, which \
-                targets significantly lower latency than the standard tier and is billed at a \
-                premium per-token rate."
+            title: "为 OpenAI 启用快速模式？".into(),
+            message: "快速模式使用 OpenAI 的 Priority 处理层级发送请求，其延迟目标明显低于标准层级，并按更高的单 token 价格计费。"
                 .into(),
         })
     }
@@ -229,8 +227,8 @@ impl Render for ConfigurationView {
         if state.is_authenticated() {
             let label = state
                 .email()
-                .map(|e| format!("Signed in as {e}"))
-                .unwrap_or_else(|| "Signed in".to_string());
+                .map(|e| format!("已登录为 {e}"))
+                .unwrap_or_else(|| "已登录".to_string());
             let model_catalog_error = state.model_catalog_error();
 
             let state_entity = self.state.clone();
@@ -239,7 +237,7 @@ impl Render for ConfigurationView {
                 .gap_2()
                 .child(
                     ConfiguredApiCard::new("openai-subscribed-sign-out", SharedString::from(label))
-                        .button_label("Sign Out")
+                        .button_label("退出登录")
                         .on_click(cx.listener(move |_this, _, _window, cx| {
                             state_entity
                                 .update(cx, |state, cx| state.sign_out(cx))
@@ -269,9 +267,9 @@ impl Render for ConfigurationView {
         let is_signing_in = state.is_signing_in();
         let is_sign_in_cancellable = state.is_sign_in_cancellable();
         let button_label = if is_signing_in {
-            "Signing in…"
+            "正在登录…"
         } else {
-            "Sign In"
+            "登录"
         };
 
         v_flex()
@@ -295,7 +293,7 @@ impl Render for ConfigurationView {
                     )
                     .when(is_sign_in_cancellable, |this| {
                         this.child(
-                            Button::new("cancel-sign-in", "Cancel")
+                            Button::new("cancel-sign-in", "取消")
                                 .style(ButtonStyle::Subtle)
                                 .size(ButtonSize::Medium)
                                 .on_click(move |_, _window, cx| {

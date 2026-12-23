@@ -28,7 +28,7 @@ impl TableView {
                 .headers
                 .get(AnyColumn(i))
                 .and_then(|h| h.display_value().cloned())
-                .unwrap_or_else(|| format!("Col {}", i + 1).into());
+                .unwrap_or_else(|| format!("第 {} 列", i + 1).into());
 
             headers.push(self.create_header_element_with_sort_button(
                 header_text,
@@ -177,8 +177,8 @@ impl TableView {
                                     let eo = pos.end.offset;
                                     format!("Pos {so}(L{slv})-{eo}(L{elv})")
                                 }
-                                TableCell::Virtual => "Virtual cell".into(),
-                                TableCell::Generated(_) => "Generated cell".into(),
+                                TableCell::Virtual => "虚拟单元格".into(),
+                                TableCell::Generated(_) => "生成的单元格".into(),
                             },
                         ))
                     })

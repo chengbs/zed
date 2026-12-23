@@ -135,7 +135,7 @@ pub fn start_kernel_tasks<S: KernelSession + 'static>(
                         ref err @ (jupyter_zmq_client::RuntimeError::ParseError { .. }
                         | jupyter_zmq_client::RuntimeError::SerdeError(_)),
                     ) => {
-                        let error_detail = format!("Kernel issue on {channel} channel\n\n{err}");
+                        let error_detail = format!("{channel} 通道出现内核问题\n\n{err}");
                         log::warn!("kernel: {error_detail}");
                         session
                             .update_in(cx, |session, _window, cx| {
@@ -610,22 +610,22 @@ fn extract_environment_kind(toolchain_json: &serde_json::Value) -> Option<String
         "Conda" => "Conda",
         "Pixi" => "pixi",
         "Homebrew" => "Homebrew",
-        "Pyenv" => "global (Pyenv)",
-        "GlobalPaths" => "global",
+        "Pyenv" => "全局（Pyenv）",
+        "GlobalPaths" => "全局",
         "PyenvVirtualEnv" => "Pyenv",
         "Pipenv" => "Pipenv",
         "Poetry" => "Poetry",
-        "MacPythonOrg" => "global (Python.org)",
-        "MacCommandLineTools" => "global (Command Line Tools for Xcode)",
-        "LinuxGlobal" => "global",
-        "MacXCode" => "global (Xcode)",
+        "MacPythonOrg" => "全局（Python.org）",
+        "MacCommandLineTools" => "全局（Xcode 命令行工具）",
+        "LinuxGlobal" => "全局",
+        "MacXCode" => "全局（Xcode）",
         "Venv" => "venv",
         "VirtualEnv" => "virtualenv",
         "VirtualEnvWrapper" => "virtualenvwrapper",
-        "WindowsStore" => "global (Windows Store)",
-        "WindowsRegistry" => "global (Windows Registry)",
+        "WindowsStore" => "全局（Windows 应用商店）",
+        "WindowsRegistry" => "全局（Windows 注册表）",
         "Uv" => "uv",
-        "UvWorkspace" => "uv (Workspace)",
+        "UvWorkspace" => "uv（工作区）",
         _ => kind_str,
     };
     Some(label.to_string())

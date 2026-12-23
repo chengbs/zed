@@ -1513,9 +1513,9 @@ impl Editor {
                     .take(3)
                     .join(", ");
                 let title = if target.is_empty() {
-                    "References".to_owned()
+                    "引用".to_owned()
                 } else {
-                    format!("References to {target}")
+                    format!("{target} 的引用")
                 };
                 let allow_preview = PreviewTabsSettings::get_global(cx)
                     .enable_preview_multibuffer_from_code_navigation;
@@ -1777,10 +1777,10 @@ impl Editor {
 
             if num_locations > 1 {
                 let tab_kind = match kind {
-                    Some(GotoDefinitionKind::Implementation) => "Implementations",
-                    Some(GotoDefinitionKind::Symbol) | None => "Definitions",
-                    Some(GotoDefinitionKind::Declaration) => "Declarations",
-                    Some(GotoDefinitionKind::Type) => "Types",
+                    Some(GotoDefinitionKind::Implementation) => "实现",
+                    Some(GotoDefinitionKind::Symbol) | None => "定义",
+                    Some(GotoDefinitionKind::Declaration) => "声明",
+                    Some(GotoDefinitionKind::Type) => "类型",
                 };
                 let title = editor
                     .update_in(cx, |_, _, cx| {

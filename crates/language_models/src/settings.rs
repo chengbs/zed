@@ -78,7 +78,7 @@ impl settings::Settings for AllLanguageModelSettings {
             anthropic_compatible: anthropic_compatible
                 .into_iter()
                 .map(|(key, value)| {
-                    let provider_label = format!("Anthropic Compatible ({key})");
+                    let provider_label = format!("Anthropic 兼容（{key}）");
                     (
                         key,
                         AnthropicCompatibleSettings {
@@ -176,7 +176,7 @@ impl settings::Settings for AllLanguageModelSettings {
             openai_compatible: openai_compatible
                 .into_iter()
                 .map(|(key, value)| {
-                    let provider_label = format!("OpenAI Compatible ({key})");
+                    let provider_label = format!("OpenAI 兼容（{key}）");
                     (
                         key,
                         OpenAiCompatibleSettings {

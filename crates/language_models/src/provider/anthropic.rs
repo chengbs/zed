@@ -373,11 +373,8 @@ impl LanguageModelProvider for AnthropicLanguageModelProvider {
 
     fn fast_mode_confirmation(&self, _cx: &App) -> Option<FastModeConfirmation> {
         Some(FastModeConfirmation {
-            title: "Enable Fast Mode for Anthropic?".into(),
-            message: "Fast mode lets requests use your Anthropic Priority Tier capacity, which \
-                Anthropic prioritizes over standard requests during peak load. Requires a \
-                Priority Tier commitment with Anthropic; without one, requests behave the same \
-                as the standard tier."
+            title: "为 Anthropic 启用快速模式？".into(),
+            message: "快速模式允许请求使用你的 Anthropic Priority Tier 容量，在高峰负载时 Anthropic 会优先处理这些请求。需要与 Anthropic 签订 Priority Tier 承诺；没有承诺时，请求的行为与标准层级相同。"
                 .into(),
         })
     }

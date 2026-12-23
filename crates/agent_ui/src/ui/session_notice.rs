@@ -39,9 +39,9 @@ impl SessionNotice {
                             IconButton::new("dismiss", IconName::Close)
                                 .icon_size(IconSize::Small)
                                 .icon_color(Color::Muted)
-                                .aria_label(format!("Dismiss notice: {}", notice.title))
+                                .aria_label(format!("关闭通知：{}", notice.title))
                                 .tab_index(0_isize)
-                                .tooltip(Tooltip::text("Dismiss Notice"))
+                                .tooltip(Tooltip::text("关闭通知"))
                                 .on_click(on_dismiss),
                         ),
                 ),
@@ -86,7 +86,7 @@ impl Component for SessionNoticePreview {
 
     fn preview(_window: &mut Window, _cx: &mut App) -> AnyElement {
         let detailed = acp::Notice::new(acp::NoticeSeverity::Warning, "MCP server unavailable")
-            .description("Continuing without it. Other integrations are still available.");
+            .description("将在没有它的情况下继续。其他集成仍可使用。");
         let long = acp::Notice::new(
             acp::NoticeSeverity::Warning,
             "The optional documentation integration is unavailable in this remote environment",

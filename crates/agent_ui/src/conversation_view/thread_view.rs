@@ -68,7 +68,7 @@ pub(super) fn subagent_label(thread: &AcpThread) -> SharedString {
         .subagent_association()
         .and_then(|association| association.title.clone())
         .or_else(|| thread.title())
-        .unwrap_or_else(|| "Subagent".into())
+        .unwrap_or_else(|| "子智能体".into())
 }
 
 /// Most agents echo an accepted prompt almost immediately, so the in-flight status row
@@ -269,11 +269,7 @@ impl ThreadFeedbackState {
                 window,
                 cx,
             );
-            editor.set_placeholder_text(
-                "What went wrong? Share your feedback so we can improve.",
-                window,
-                cx,
-            );
+            editor.set_placeholder_text("哪里出了问题？欢迎反馈，帮助我们改进。", window, cx);
             editor
         });
 
@@ -534,7 +530,7 @@ fn render_cat_numbered_code_block(
                 .right_0()
                 .justify_end()
                 .visible_on_hover("read-file-code-block")
-                .child(CopyButton::new(copy_button_id, code).tooltip_label("Copy Code")),
+                .child(CopyButton::new(copy_button_id, code).tooltip_label("复制代码")),
         )
         .into_any_element()
 }
@@ -1527,7 +1523,7 @@ impl ThreadView {
         match command {
             PromptLocalCommand::ThumbsUp => {
                 self.handle_feedback_click(ThreadFeedback::Positive, window, cx);
-                self.show_local_command_toast("Thanks for your feedback!", cx);
+                self.show_local_command_toast("感谢你的反馈！", cx);
             }
             PromptLocalCommand::ThumbsDown => {
                 self.handle_feedback_click(ThreadFeedback::Negative, window, cx);
@@ -1918,11 +1914,11 @@ impl ThreadView {
                     acp_v2::EmbeddedResourceResource::BlobResourceContents(resource) => {
                         resource.uri.as_str()
                     }
-                    _ => "[Resource attachment]",
+                    _ => "[资源附件]",
                 },
-                acp_v2::ContentBlock::Image(_) => "[Image attachment]",
-                acp_v2::ContentBlock::Audio(_) => "[Audio attachment]",
-                _ => "[Unsupported attachment]",
+                acp_v2::ContentBlock::Image(_) => "[图片附件]",
+                acp_v2::ContentBlock::Audio(_) => "[音频附件]",
+                _ => "[不支持的附件]",
             };
             separate
                 .then_some(separator)
@@ -2025,20 +2021,20 @@ impl ThreadView {
                 .map(|(submission_id, record)| {
                     let (status, detail, settled): (SharedString, Option<SharedString>, bool) =
                         match &record.state {
-                            SubmissionState::Pending => ("Sending…".into(), None, false),
+                            SubmissionState::Pending => ("正在发送…".into(), None, false),
                             SubmissionState::Accepted { echoed: false, .. } => (
-                                "Waiting…".into(),
-                                Some("The agent accepted this message but hasn't shown it yet.".into()),
+                                "正在等待…".into(),
+                                Some("智能体已接受此消息，但尚未显示。".into()),
                                 false,
                             ),
                             SubmissionState::Disconnected { receipt: Some(_) } => (
-                                "Connection lost".into(),
-                                Some("The agent accepted this message, then the connection was lost.".into()),
+                                "连接已断开".into(),
+                                Some("智能体已接受此消息，随后连接断开。".into()),
                                 true,
                             ),
                             SubmissionState::Disconnected { receipt: None } => (
-                                "Connection lost".into(),
-                                Some("The agent may already have acted on this message. Sending it again could run the same work twice.".into()),
+                                "连接已断开".into(),
+                                Some("智能体可能已据此消息执行了操作。再次发送可能会重复执行相同的工作。".into()),
                                 true,
                             ),
                             SubmissionState::Failed(error) => (
@@ -2117,7 +2113,7 @@ impl ThreadView {
                                 div()
                                     .debug_selector(move || format!("copy-submission-{row_id}"))
                                     .child(
-                                        Button::new(("copy-submission", row_id), "Copy")
+                                        Button::new(("copy-submission", row_id), "复制")
                                             .label_size(LabelSize::Small)
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 if let Some(record) =
@@ -2142,9 +2138,9 @@ impl ThreadView {
                                             format!("restore-submission-{row_id}")
                                         })
                                         .child(
-                                            Button::new(("restore-submission", row_id), "Restore")
+                                            Button::new(("restore-submission", row_id), "还原")
                                                 .label_size(LabelSize::Small)
-                                                .tooltip(Tooltip::text("Copy into an empty composer. The saved submission is kept until discarded."))
+                                                .tooltip(Tooltip::text("复制到空的输入框中。已保存的提交会一直保留，直到被丢弃。"))
                                                 .on_click(cx.listener(
                                                     move |this, _, window, cx| {
                                                         this.restore_submission(
@@ -2159,7 +2155,7 @@ impl ThreadView {
                             })
                             .when(settled, |this| {
                                 this.child(
-                                    Button::new(("discard-submission", row_id), "Discard")
+                                    Button::new(("discard-submission", row_id), "丢弃")
                                         .label_size(LabelSize::Small)
                                         .on_click(cx.listener(move |this, _, _, cx| {
                                             this.thread.update(cx, |thread, cx| {
@@ -2756,16 +2752,13 @@ impl ThreadView {
                 ThreadError::Refusal => {
                     let model_or_agent_name = self.current_model_name(cx);
                     let message = format!(
-                        "{} refused to respond to this prompt. This can happen when a model believes the prompt violates its content policy or safety guidelines, so rephrasing it can sometimes address the issue.",
+                        "{} 拒绝响应此提示词。当模型认为提示词违反其内容政策或安全准则时可能出现这种情况，换一种说法有时可以解决问题。",
                         model_or_agent_name
                     );
                     ("refusal", None, message.into())
                 }
                 ThreadError::DataRetentionConsentRequired => {
-                    let message = format!(
-                        "{} is not available with Zero Data Retention.",
-                        self.current_model_name(cx)
-                    );
+                    let message = format!("{} 不支持“零数据保留”。", self.current_model_name(cx));
                     ("data_retention_consent_required", None, message.into())
                 }
                 ThreadError::AuthenticationRequired(message) => {
@@ -3450,11 +3443,8 @@ impl ThreadView {
         cx.stop_propagation();
         if let Some(workspace) = self.workspace.upgrade() {
             workspace.update(cx, |workspace, cx| {
-                let toast = StatusToast::new(
-                    "Soft wrap is required until the prompt is reviewed.",
-                    cx,
-                    |toast, _| toast,
-                );
+                let toast =
+                    StatusToast::new("在审阅提示词之前必须启用自动换行。", cx, |toast, _| toast);
                 workspace.toggle_status_toast(toast, cx);
             });
         }
@@ -4179,11 +4169,11 @@ impl ThreadView {
                     .icon(IconName::Warning)
                     .severity(Severity::Warning)
                     .title(state.last_error.clone())
-                    .description(format!("Retrying with {fallback_model}"))
+                    .description(format!("正在使用 {fallback_model} 重试"))
                     .dismiss_action(
                         IconButton::new("dismiss-refusal-fallback", IconName::Close)
                             .icon_size(IconSize::Small)
-                            .tooltip(Tooltip::text("Dismiss"))
+                            .tooltip(Tooltip::text("关闭"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.thread_retry_status = None;
                                 cx.notify();
@@ -4203,18 +4193,18 @@ impl ThreadView {
 
         let retry_message = if state.max_attempts == 1 {
             if next_attempt_in_secs == 1 {
-                "Retrying. Next attempt in 1 second.".to_string()
+                "正在重试。1 秒后进行下一次尝试。".to_string()
             } else {
-                format!("Retrying. Next attempt in {next_attempt_in_secs} seconds.")
+                format!("正在重试。{next_attempt_in_secs} 秒后进行下一次尝试。")
             }
         } else if next_attempt_in_secs == 1 {
             format!(
-                "Retrying. Next attempt in 1 second (Attempt {} of {}).",
+                "正在重试。1 秒后进行下一次尝试（第 {} 次，共 {} 次）。",
                 state.attempt, state.max_attempts,
             )
         } else {
             format!(
-                "Retrying. Next attempt in {next_attempt_in_secs} seconds (Attempt {} of {}).",
+                "正在重试。{next_attempt_in_secs} 秒后进行下一次尝试（第 {} 次，共 {} 次）。",
                 state.attempt, state.max_attempts,
             )
         };
@@ -4480,7 +4470,7 @@ impl ThreadView {
                                     .tooltip({
                                         move |_, cx| {
                                             Tooltip::with_meta(
-                                                "Go to File",
+                                                "转到文件",
                                                 None,
                                                 full_path.clone(),
                                                 cx,
@@ -4530,7 +4520,7 @@ impl ThreadView {
                 cx.notify();
             }))
             .child(
-                Button::new("review", "Review")
+                Button::new("review", "审查")
                     .label_size(LabelSize::Small)
                     .on_click({
                         let buffer = buffer.clone();
@@ -4540,7 +4530,7 @@ impl ThreadView {
                     }),
             )
             .child(
-                Button::new(("reject-file", index), "Reject")
+                Button::new(("reject-file", index), "拒绝")
                     .label_size(LabelSize::Small)
                     .disabled(pending_edits)
                     .on_click({
@@ -4565,7 +4555,7 @@ impl ThreadView {
                     }),
             )
             .child(
-                Button::new(("keep-file", index), "Keep")
+                Button::new(("keep-file", index), "保留")
                     .label_size(LabelSize::Small)
                     .disabled(pending_edits)
                     .on_click({
@@ -4601,7 +4591,7 @@ impl ThreadView {
                 let info = tool_call.subagent_session_info.as_ref()?;
                 let summary_text = tool_call.label.read(cx).source().to_string();
                 let subagent_summary = if summary_text.is_empty() {
-                    SharedString::from("Subagent")
+                    SharedString::from("子智能体")
                 } else {
                     SharedString::from(summary_text)
                 };
@@ -4744,15 +4734,15 @@ impl ThreadView {
                             })
                             .child(command.command.clone()),
                     )
-                    .child(format!("Working directory: {}", command.cwd.0.display())),
+                    .child(format!("工作目录：{}", command.cwd.0.display())),
             ),
             Some(acp_v2::RequestPermissionSubject::ToolCall(_)) => None,
             Some(acp_v2::RequestPermissionSubject::Other(subject)) => Some(
                 v_flex()
                     .debug_selector(|| format!("generic-permission-unknown-{}", subject.type_))
-                    .child(format!("Unknown permission subject: {}", subject.type_)),
+                    .child(format!("未知的权限对象：{}", subject.type_)),
             ),
-            Some(_) => Some(v_flex().child("Unknown permission subject")),
+            Some(_) => Some(v_flex().child("未知的权限对象")),
             None => None,
         };
         v_flex()
@@ -4825,7 +4815,7 @@ impl ThreadView {
                             .child(
                                 Button::new(
                                     format!("generic-permission-cancel-{request_id:?}"),
-                                    "Cancel",
+                                    "取消",
                                 )
                                 .label_size(LabelSize::Small)
                                 .on_click(cx.listener(
@@ -4880,7 +4870,7 @@ impl ThreadView {
                         .border_b_1()
                         .border_color(cx.theme().colors().border)
                         .child(
-                            Label::new("Subagents Awaiting Permission:")
+                            Label::new("等待授权的子智能体：")
                                 .size(LabelSize::Small)
                                 .color(Color::Muted),
                         )
@@ -4924,7 +4914,7 @@ impl ThreadView {
                                 )
                                 .child(
                                     div().visible_on_hover(&group).child(
-                                        Label::new("Scroll to Subagent")
+                                        Label::new("滚动到子智能体")
                                             .size(LabelSize::Small)
                                             .color(Color::Muted)
                                             .truncate(),
@@ -4998,9 +4988,9 @@ impl ThreadView {
         );
 
         let label: SharedString = if pending_count > 1 {
-            format!("Awaiting Confirmation ({pending_count})").into()
+            format!("等待确认（{pending_count}）").into()
         } else {
-            "Awaiting Confirmation".into()
+            "等待确认".into()
         };
 
         let header = h_flex()
@@ -5023,7 +5013,7 @@ impl ThreadView {
                     .child(Label::new(label).size(LabelSize::Small).color(Color::Muted)),
             )
             .child(
-                Button::new("main-agent-permission-scroll-to", "Scroll")
+                Button::new("main-agent-permission-scroll-to", "滚动")
                     .label_size(LabelSize::Small)
                     .end_icon(
                         Icon::new(scroll_icon)
@@ -5049,9 +5039,9 @@ impl ThreadView {
     ) -> impl IntoElement {
         let queue_count = self.message_queue.len();
         let title: SharedString = if queue_count == 1 {
-            "1 Queued Message".into()
+            "1 条排队消息".into()
         } else {
-            format!("{} Queued Messages", queue_count).into()
+            format!("{} 条排队消息", queue_count).into()
         };
 
         h_flex()
@@ -5074,7 +5064,7 @@ impl ThreadView {
                     })),
             )
             .child(
-                Button::new("clear_queue", "Clear All")
+                Button::new("clear_queue", "全部清除")
                     .label_size(LabelSize::Small)
                     .key_binding(
                         KeyBinding::for_action(&ClearMessageQueue, cx)
@@ -5114,7 +5104,7 @@ impl ThreadView {
                     .min_w_0()
                     .gap_1()
                     .child(
-                        Label::new("Plan")
+                        Label::new("计划")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     )
@@ -5145,7 +5135,7 @@ impl ThreadView {
                     IconButton::new("open-plan-file", IconName::ArrowUpRight)
                         .icon_size(IconSize::XSmall)
                         .shape(ui::IconButtonShape::Square)
-                        .tooltip(Tooltip::text("Open Plan File"))
+                        .tooltip(Tooltip::text("打开计划文件"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.open_plan_file(path.clone(), window, cx);
                             cx.stop_propagation();
@@ -5156,7 +5146,7 @@ impl ThreadView {
                 IconButton::new("dismiss-plan", IconName::Close)
                     .icon_size(IconSize::XSmall)
                     .shape(ui::IconButtonShape::Square)
-                    .tooltip(Tooltip::text("Clear Plan"))
+                    .tooltip(Tooltip::text("清除计划"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.thread.update(cx, |thread, cx| thread.clear_plan(cx));
                         cx.stop_propagation();
@@ -5212,7 +5202,7 @@ impl ThreadView {
                 .gap_1()
                 .truncate()
                 .child(
-                    Label::new("Current:")
+                    Label::new("当前：")
                         .size(LabelSize::Small)
                         .color(Color::Muted),
                 )
@@ -5240,7 +5230,7 @@ impl ThreadView {
                             )))
                             .child(
                                 div().pr_0p5().bg(self.activity_bar_bg(cx)).child(
-                                    Label::new(format!("{} left", stats.pending))
+                                    Label::new(format!("剩余 {}", stats.pending))
                                         .size(LabelSize::Small)
                                         .color(Color::Muted),
                                 ),
@@ -5256,7 +5246,7 @@ impl ThreadView {
                 .gap_1()
                 .justify_between()
                 .child(
-                    Label::new("Plan")
+                    Label::new("计划")
                         .size(LabelSize::Small)
                         .color(Color::Muted),
                 )
@@ -5383,11 +5373,11 @@ impl ThreadView {
 
         let id = format!("context-compaction-{entry_ix}");
         let header_label = match &compaction.status {
-            acp_thread::ContextCompactionStatus::InProgress => "Compacting Context…",
-            acp_thread::ContextCompactionStatus::Completed => "Context Compacted",
-            acp_thread::ContextCompactionStatus::Failed => "Compaction Failed",
-            acp_thread::ContextCompactionStatus::Canceled => "Compaction Canceled",
-            acp_thread::ContextCompactionStatus::Other(_) => "Context Compaction",
+            acp_thread::ContextCompactionStatus::InProgress => "正在压缩上下文…",
+            acp_thread::ContextCompactionStatus::Completed => "上下文已压缩",
+            acp_thread::ContextCompactionStatus::Failed => "压缩失败",
+            acp_thread::ContextCompactionStatus::Canceled => "压缩已取消",
+            acp_thread::ContextCompactionStatus::Other(_) => "上下文压缩",
         };
         let chevron_end = if is_expanded {
             IconName::ChevronUp
@@ -5532,7 +5522,7 @@ impl ThreadView {
         pending_edits: bool,
         cx: &Context<Self>,
     ) -> Div {
-        const EDIT_NOT_READY_TOOLTIP_LABEL: &str = "Wait until file edits are complete.";
+        const EDIT_NOT_READY_TOOLTIP_LABEL: &str = "请等待文件编辑完成。";
 
         let focus_handle = self.focus_handle(cx);
 
@@ -5553,12 +5543,12 @@ impl ThreadView {
                         if pending_edits {
                             this.child(
                                 Label::new(format!(
-                                    "Editing {} {}…",
+                                    "正在编辑 {} 个{}…",
                                     changed_buffers.len(),
                                     if changed_buffers.len() == 1 {
-                                        "file"
+                                        "文件"
                                     } else {
-                                        "files"
+                                        "文件"
                                     }
                                 ))
                                 .color(Color::Muted)
@@ -5580,7 +5570,7 @@ impl ThreadView {
                             };
 
                             this.child(
-                                Label::new("Edits")
+                                Label::new("编辑")
                                     .size(LabelSize::Small)
                                     .color(Color::Muted),
                             )
@@ -5590,9 +5580,9 @@ impl ThreadView {
                                     "{} {}",
                                     changed_buffers.len(),
                                     if changed_buffers.len() == 1 {
-                                        "file"
+                                        "文件"
                                     } else {
-                                        "files"
+                                        "文件"
                                     }
                                 ))
                                 .size(LabelSize::Small)
@@ -5621,7 +5611,7 @@ impl ThreadView {
                                 let focus_handle = focus_handle.clone();
                                 move |_window, cx| {
                                     Tooltip::for_action_in(
-                                        "Review Changes",
+                                        "审查更改",
                                         &OpenAgentDiff,
                                         &focus_handle,
                                         cx,
@@ -5634,7 +5624,7 @@ impl ThreadView {
                     )
                     .child(Divider::vertical().color(DividerColor::Border))
                     .child(
-                        Button::new("reject-all-changes", "Reject All")
+                        Button::new("reject-all-changes", "全部拒绝")
                             .label_size(LabelSize::Small)
                             .disabled(pending_edits)
                             .when(pending_edits, |this| {
@@ -5649,7 +5639,7 @@ impl ThreadView {
                             })),
                     )
                     .child(
-                        Button::new("keep-all-changes", "Keep All")
+                        Button::new("keep-all-changes", "全部保留")
                             .label_size(LabelSize::Small)
                             .disabled(pending_edits)
                             .when(pending_edits, |this| {
@@ -5763,7 +5753,7 @@ impl ThreadView {
                                                 IconButton::new("stop_subagent", IconName::Stop)
                                                     .icon_size(IconSize::Small)
                                                     .icon_color(Color::Error)
-                                                    .tooltip(Tooltip::text("Stop Subagent"))
+                                                    .tooltip(Tooltip::text("停止子智能体"))
                                                     .on_click(cx.listener(
                                                         move |this, _, _, cx| {
                                                             this.cancel_thread(&thread, cx)
@@ -5776,7 +5766,7 @@ impl ThreadView {
                                 .child(
                                     IconButton::new("minimize_subagent", IconName::Dash)
                                         .icon_size(IconSize::Small)
-                                        .tooltip(Tooltip::text("Minimize Subagent"))
+                                        .tooltip(Tooltip::text("最小化子智能体"))
                                         .on_click(move |_, window, cx| {
                                             let _ = server_view.update(cx, |server_view, cx| {
                                                 server_view.navigate_to_thread(
@@ -5814,9 +5804,9 @@ impl ThreadView {
 
         let editor_expanded = self.editor_expanded;
         let (expand_icon, expand_tooltip) = if editor_expanded {
-            (IconName::Minimize, "Minimize Message Editor")
+            (IconName::Minimize, "最小化消息编辑器")
         } else {
-            (IconName::Maximize, "Expand Message Editor")
+            (IconName::Maximize, "展开消息编辑器")
         };
 
         let max_content_width = AgentSettings::get_global(cx).max_content_width;
@@ -5827,7 +5817,7 @@ impl ThreadView {
             div()
                 .debug_selector(|| "discard-protected-draft".into())
                 .child(
-                    Button::new("discard-protected-draft", "Discard draft")
+                    Button::new("discard-protected-draft", "丢弃草稿")
                         .label_size(LabelSize::Small)
                         .on_click(cx.listener(|this, _, window, cx| {
                             this._draft_resolve_task.take();
@@ -5969,11 +5959,11 @@ impl ThreadView {
         let thread = thread.downgrade();
         let trigger = ButtonLike::new("thread-only-indicator")
             .width(px(24.))
-            .aria_label("Thread-Only Mode")
+            .aria_label("仅限此会话模式")
             .child(Indicator::dot().color(Color::Accent));
         Some(
             PopoverMenu::new("thread-only-menu")
-                .trigger_with_tooltip(trigger, Tooltip::text("Thread-Only Mode"))
+                .trigger_with_tooltip(trigger, Tooltip::text("仅限此会话模式"))
                 .anchor(gpui::Anchor::BottomRight)
                 .offset(gpui::point(px(0.), px(-2.)))
                 .menu(move |window, cx| {
@@ -5982,11 +5972,10 @@ impl ThreadView {
                         menu.custom_row(|_window, _cx| {
                             div()
                                 .max_w_72()
-                                .child(Label::new("Thread-Only Mode"))
+                                .child(Label::new("仅限此会话模式"))
                                 .child(
                                     Label::new(
-                                        "Changes to the model, profile and other options in \
-                                         this thread aren't saved as your defaults.",
+                                        "在此会话中对模型、配置和其他选项的更改不会保存为默认值。",
                                     )
                                     .color(Color::Muted),
                                 )
@@ -5996,7 +5985,7 @@ impl ThreadView {
                         .when(can_reset, |menu| {
                             let thread = thread.clone();
                             menu.entry(
-                                "Reset to Defaults",
+                                "恢复默认值",
                                 Some(Box::new(ResetThreadToDefaults)),
                                 move |_window, cx| {
                                     thread
@@ -6006,7 +5995,7 @@ impl ThreadView {
                             )
                         })
                         .entry(
-                            "Save as Default",
+                            "保存为默认值",
                             Some(Box::new(SaveThreadAsDefaults)),
                             move |_window, cx| {
                                 thread
@@ -6025,12 +6014,12 @@ impl ThreadView {
         let (id, label, tooltip): (_, SharedString, _) = match thread.foreground_activity() {
             ForegroundActivity::Unconfirmed => (
                 "activity-unconfirmed",
-                "Activity unconfirmed".into(),
+                "活动未确认".into(),
                 "The session is attached, but the agent has not reported its activity. You can send manually; automatic sends wait for confirmed Idle.",
             ),
             ForegroundActivity::Unknown => (
                 "activity-unknown",
-                "Activity unknown".into(),
+                "活动未知".into(),
                 "The agent can't currently tell whether it is working. You can send manually; automatic sends wait for confirmed Idle.",
             ),
             ForegroundActivity::Idle => {
@@ -6069,7 +6058,7 @@ impl ThreadView {
     ) -> impl IntoElement {
         let focus_handle = self.message_editor.focus_handle(cx);
 
-        Button::new(("steer", index), "Steer")
+        Button::new(("steer", index), "引导")
             .label_size(LabelSize::Small)
             .toggle_state(steer_on)
             .selected_style(ButtonStyle::Tinted(TintColor::Accent))
@@ -6081,10 +6070,9 @@ impl ThreadView {
             })
             .tooltip(move |_window, cx| {
                 Tooltip::with_meta(
-                    "Steer",
+                    "引导",
                     None,
-                    "Interrupt the agent at its next step to send this message. \
-                     When off, queued messages wait for the agent to finish.",
+                    "在智能体的下一步中断并发送此消息。关闭时，排队的消息会等待智能体完成。",
                     cx,
                 )
             })
@@ -6114,9 +6102,9 @@ impl ThreadView {
                 let editor = &entry.editor;
                 let is_next = index == 0;
                 let (icon_color, tooltip_text) = if is_next {
-                    (Color::Accent, "Next in Queue")
+                    (Color::Accent, "队列中的下一条")
                 } else {
-                    (Color::Muted, "In Queue")
+                    (Color::Muted, "队列中")
                 };
 
                 let editor_focused = editor.focus_handle(cx).is_focused(_window);
@@ -6161,9 +6149,9 @@ impl ThreadView {
                                     .icon_size(IconSize::Small)
                                     .tooltip(|_window, cx| {
                                         Tooltip::with_meta(
-                                            "Edit Queued Message",
+                                            "编辑排队消息",
                                             None,
-                                            "Type anything to edit",
+                                            "输入任意内容即可编辑",
                                             cx,
                                         )
                                     })
@@ -6179,7 +6167,7 @@ impl ThreadView {
                                 ))
                             })
                             .child(
-                                Button::new(("send_now_focused", index), "Send Now")
+                                Button::new(("send_now_focused", index), "立即发送")
                                     .label_size(LabelSize::Small)
                                     .style(ButtonStyle::Outlined)
                                     .key_binding(
@@ -6208,13 +6196,13 @@ impl ThreadView {
                                         move |_window, cx| {
                                             if is_next {
                                                 Tooltip::for_action_in(
-                                                    "Remove Message from Queue",
+                                                    "从队列中移除消息",
                                                     &RemoveFirstQueuedMessage,
                                                     &focus_handle,
                                                     cx,
                                                 )
                                             } else {
-                                                Tooltip::simple("Remove Message from Queue", cx)
+                                                Tooltip::simple("从队列中移除消息", cx)
                                             }
                                         }
                                     })
@@ -6231,13 +6219,13 @@ impl ThreadView {
                                         move |_window, cx| {
                                             if is_next {
                                                 Tooltip::for_action_in(
-                                                    "Edit",
+                                                    "编辑",
                                                     &EditFirstQueuedMessage,
                                                     &focus_handle,
                                                     cx,
                                                 )
                                             } else {
-                                                Tooltip::simple("Edit", cx)
+                                                Tooltip::simple("编辑", cx)
                                             }
                                         }
                                     })
@@ -6253,7 +6241,7 @@ impl ThreadView {
                                 ))
                             })
                             .child(
-                                Button::new(("send_now", index), "Send Now")
+                                Button::new(("send_now", index), "立即发送")
                                     .label_size(LabelSize::Small)
                                     .when(is_next, |this| this.style(ButtonStyle::Outlined))
                                     .when(is_next && message_editor.is_empty(cx), |this| {
@@ -6306,14 +6294,14 @@ impl ThreadView {
             let label = [
                 usage.used_tokens.map(|count| {
                     format!(
-                        "{} {} used",
+                        "已使用 {0} token{1:.0}",
                         crate::humanize_token_count(count),
                         pluralize("token", count as usize)
                     )
                 }),
                 usage
                     .max_tokens
-                    .map(|count| format!("{} token window", crate::humanize_token_count(count))),
+                    .map(|count| format!("{} token 窗口", crate::humanize_token_count(count))),
                 cost_label,
             ]
             .into_iter()
@@ -6565,7 +6553,7 @@ impl ThreadView {
             (ThreadSandbox::Sandboxed(settings_policy), ThreadSandbox::Unsandboxed) => {
                 let settings = augment_settings_sandbox_policy(&settings_policy, baseline);
                 SandboxStatusTooltip::disabled_for_thread(sandbox_section(
-                    "Defined in your settings:",
+                    "在设置中定义：",
                     &settings,
                     true,
                 ))
@@ -6578,9 +6566,9 @@ impl ThreadView {
                 let thread = SandboxPolicyDisplay::from_policy(&thread_policy);
                 // Omit the per-thread section when it grants nothing extra.
                 let thread = (!sandbox_policy_grants_nothing(&thread))
-                    .then(|| sandbox_section("Allowed for this thread:", &thread, false));
+                    .then(|| sandbox_section("此会话允许：", &thread, false));
                 SandboxStatusTooltip::enabled(
-                    sandbox_section("Defined in your settings:", &settings, true),
+                    sandbox_section("在设置中定义：", &settings, true),
                     thread,
                 )
             }
@@ -6632,9 +6620,9 @@ impl ThreadView {
         let is_fast = matches!(thread.speed(), Some(Speed::Fast));
 
         let (tooltip_label, new_speed) = if is_fast {
-            ("Disable Fast Mode", Speed::Standard)
+            ("禁用快速模式", Speed::Standard)
         } else {
-            ("Enable Fast Mode", Speed::Fast)
+            ("启用快速模式", Speed::Fast)
         };
 
         let focus_handle = self.message_editor.focus_handle(cx);
@@ -6671,7 +6659,7 @@ impl ThreadView {
                                     .into_any_element()
                             })
                             .separator()
-                            .item(ContextMenuEntry::new("Enable Now").handler({
+                            .item(ContextMenuEntry::new("立即启用").handler({
                                 let weak_self = weak_self.clone();
                                 move |_window, cx| {
                                     weak_self
@@ -6682,7 +6670,7 @@ impl ThreadView {
                                 }
                             }))
                             .item(
-                                ContextMenuEntry::new("Enable and Don't Show Again").handler({
+                                ContextMenuEntry::new("启用且不再显示").handler({
                                     let weak_self = weak_self.clone();
                                     let provider_id = provider_id.clone();
                                     let model_id = model_id;
@@ -6730,9 +6718,9 @@ impl ThreadView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let (icon, label) = match speed {
-            Speed::Standard => (IconName::FastForwardOff, "Response Speed: Standard"),
-            Speed::Fast => (IconName::FastForward, "Response Speed: Fast"),
-            Speed::Ultrafast => (IconName::FastForwardUltrafast, "Response Speed: Ultrafast"),
+            Speed::Standard => (IconName::FastForwardOff, "响应速度：标准"),
+            Speed::Fast => (IconName::FastForward, "响应速度：快速"),
+            Speed::Ultrafast => (IconName::FastForwardUltrafast, "响应速度：极速"),
         };
         let button = ButtonLike::new("response-speed")
             .selected_style(ButtonStyle::Tinted(TintColor::Accent))
@@ -6762,15 +6750,11 @@ impl ThreadView {
             .offset(gpui::point(px(0.), px(-2.)))
             .menu(move |window, cx| {
                 Some(ContextMenu::build(window, cx, |mut menu, _, _| {
-                    menu = menu.header("Speed").spacing(ui::ListItemSpacing::Sparse);
+                    menu = menu.header("速度").spacing(ui::ListItemSpacing::Sparse);
                     for (choice, label, description) in [
-                        (Speed::Standard, "Standard", "Default Speed and Usage"),
-                        (Speed::Fast, "Fast", "Faster Responses  •  Higher Usage"),
-                        (
-                            Speed::Ultrafast,
-                            "Ultrafast",
-                            "Fastest Responses  •  Highest Usage",
-                        ),
+                        (Speed::Standard, "标准", "默认速度和用量"),
+                        (Speed::Fast, "快速", "响应更快  •  用量更高"),
+                        (Speed::Ultrafast, "极速", "响应最快  •  用量最高"),
                     ] {
                         if choice == Speed::Fast && !supports_fast {
                             continue;
@@ -6866,14 +6850,10 @@ impl ThreadView {
         let (tooltip_label, icon, color) = if !supports_disabling_thinking {
             (None, IconName::ThinkingMode, Color::Accent)
         } else if thinking {
-            (
-                Some("Disable Thinking Mode"),
-                IconName::ThinkingMode,
-                Color::Accent,
-            )
+            (Some("禁用思考模式"), IconName::ThinkingMode, Color::Accent)
         } else {
             (
-                Some("Enable Thinking Mode"),
+                Some("启用思考模式"),
                 IconName::ThinkingModeOff,
                 Color::Custom(cx.theme().colors().icon_disabled.opacity(0.8)),
             )
@@ -6896,7 +6876,7 @@ impl ThreadView {
                     })
                 } else {
                     this.tooltip(Tooltip::text(
-                        "Thinking is always on at this effort level. Select a lower effort level to make it optional.",
+                        "此强度级别下始终启用思考。选择更低的强度级别可将其设为可选。",
                     ))
                 }
             });
@@ -6958,7 +6938,7 @@ impl ThreadView {
         let label = selected
             .clone()
             .or(default_effort_level)
-            .map_or("Select Effort".into(), |effort| effort.name);
+            .map_or("选择强度".into(), |effort| effort.name);
 
         let focus_handle = self.message_editor.focus_handle(cx);
         let show_cycle_row = supported_effort_levels.len() > 1;
@@ -6969,7 +6949,7 @@ impl ThreadView {
                     h_flex()
                         .gap_2()
                         .justify_between()
-                        .child(Label::new("Change Thinking Effort"))
+                        .child(Label::new("更改思考强度"))
                         .child(KeyBinding::for_action_in(
                             &ToggleThinkingEffortMenu,
                             &focus_handle,
@@ -6985,7 +6965,7 @@ impl ThreadView {
                             .justify_between()
                             .border_t_1()
                             .border_color(cx.theme().colors().border_variant)
-                            .child(Label::new("Cycle Thinking Effort"))
+                            .child(Label::new("循环切换思考强度"))
                             .child(KeyBinding::for_action_in(
                                 &CycleThinkingEffort,
                                 &focus_handle,
@@ -7009,7 +6989,7 @@ impl ThreadView {
             .trigger_with_tooltip(trigger, tooltip)
             .menu(move |window, cx| {
                 Some(ContextMenu::build(window, cx, |mut menu, _window, _cx| {
-                    menu = menu.header("Change Thinking Effort");
+                    menu = menu.header("更改思考强度");
 
                     for effort_level in supported_effort_levels.clone() {
                         let is_selected = selected
@@ -7069,7 +7049,7 @@ impl ThreadView {
             div()
                 .id("loading-message-content")
                 .px_1()
-                .tooltip(Tooltip::text("Loading Added Context…"))
+                .tooltip(Tooltip::text("正在加载已添加的上下文…"))
                 .child(loading_contents_spinner(IconSize::default()))
                 .into_any_element()
         } else if (is_generating || is_unconfirmed) && is_editor_empty {
@@ -7079,9 +7059,9 @@ impl ThreadView {
                 .tooltip(move |_window, cx| {
                     Tooltip::for_action(
                         if is_unconfirmed {
-                            "Request Stop (Activity Unconfirmed)"
+                            "请求停止（活动未确认）"
                         } else {
-                            "Stop Generation"
+                            "停止生成"
                         },
                         &editor::actions::Cancel,
                         cx,
@@ -7107,13 +7087,13 @@ impl ThreadView {
                 .tooltip(move |_window, cx| {
                     if needs_review {
                         Tooltip::with_meta(
-                            "Scroll to the End to Send",
+                            "滚动到末尾后才能发送",
                             None,
-                            "Prompts from external links must be reviewed in full before sending.",
+                            "来自外部链接的提示词必须完整审阅后才能发送。",
                             cx,
                         )
                     } else if is_editor_empty && !is_generating {
-                        Tooltip::for_action("Type to Send", &Chat, cx)
+                        Tooltip::for_action("输入内容以发送", &Chat, cx)
                     } else if is_generating {
                         let focus_handle = focus_handle.clone();
 
@@ -7124,7 +7104,7 @@ impl ThreadView {
                                     h_flex()
                                         .gap_2()
                                         .justify_between()
-                                        .child(Label::new("Queue and Send"))
+                                        .child(Label::new("排队并发送"))
                                         .child(KeyBinding::for_action_in(&Chat, &focus_handle, cx)),
                                 )
                                 .child(
@@ -7134,7 +7114,7 @@ impl ThreadView {
                                         .justify_between()
                                         .border_t_1()
                                         .border_color(cx.theme().colors().border_variant)
-                                        .child(Label::new("Send Immediately"))
+                                        .child(Label::new("立即发送"))
                                         .child(KeyBinding::for_action_in(
                                             &SendImmediately,
                                             &focus_handle,
@@ -7144,7 +7124,7 @@ impl ThreadView {
                                 .into_any_element()
                         })(_window, cx)
                     } else {
-                        Tooltip::for_action("Send Message", &Chat, cx)
+                        Tooltip::for_action("发送消息", &Chat, cx)
                     }
                 })
                 .on_click(cx.listener(|this, _, window, cx| {
@@ -7165,12 +7145,7 @@ impl ThreadView {
                     .icon_color(Color::Muted),
                 {
                     move |_window, cx| {
-                        Tooltip::for_action_in(
-                            "Add Context",
-                            &OpenAddContextMenu,
-                            &focus_handle,
-                            cx,
-                        )
+                        Tooltip::for_action_in("添加上下文", &OpenAddContextMenu, &focus_handle, cx)
                     }
                 },
             )
@@ -7223,7 +7198,7 @@ impl ThreadView {
         ContextMenu::build(window, cx, move |menu, _window, _cx| {
             menu.key_context("AddContextMenu")
                 .item(
-                    ContextMenuEntry::new("Files & Directories")
+                    ContextMenuEntry::new("文件和目录")
                         .icon(IconName::File)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7238,7 +7213,7 @@ impl ThreadView {
                         }),
                 )
                 .item(
-                    ContextMenuEntry::new("Symbols")
+                    ContextMenuEntry::new("符号")
                         .icon(IconName::Code)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7253,7 +7228,7 @@ impl ThreadView {
                         }),
                 )
                 .item(
-                    ContextMenuEntry::new("Threads")
+                    ContextMenuEntry::new("会话")
                         .icon(IconName::Thread)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7268,7 +7243,7 @@ impl ThreadView {
                         }),
                 )
                 .when(!available_skills.is_empty(), |this| {
-                    this.submenu_with_colored_icon("Skills", IconName::Sparkle, Color::Muted, {
+                    this.submenu_with_colored_icon("技能", IconName::Sparkle, Color::Muted, {
                         let message_editor = message_editor.clone();
                         let available_skills = available_skills.clone();
                         move |mut menu, _window, _cx| {
@@ -7281,7 +7256,7 @@ impl ThreadView {
                     })
                 })
                 .item(
-                    ContextMenuEntry::new("Image")
+                    ContextMenuEntry::new("图片")
                         .icon(IconName::Image)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7297,7 +7272,7 @@ impl ThreadView {
                         }),
                 )
                 .item(
-                    ContextMenuEntry::new("Selection")
+                    ContextMenuEntry::new("选区")
                         .icon(IconName::CursorIBeam)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7312,7 +7287,7 @@ impl ThreadView {
                         }),
                 )
                 .item(
-                    ContextMenuEntry::new("Branch Diff")
+                    ContextMenuEntry::new("分支差异")
                         .icon(IconName::GitBranch)
                         .icon_color(Color::Muted)
                         .icon_size(IconSize::XSmall)
@@ -7352,15 +7327,15 @@ impl ThreadView {
 
         let tooltip_label = if following {
             if self.agent_id.as_ref() == agent::ZED_AGENT_ID.as_ref() {
-                format!("Stop Following the {}", self.agent_id)
+                format!("停止跟随{}", self.agent_id)
             } else {
-                format!("Stop Following {}", self.agent_id)
+                format!("停止跟随 {}", self.agent_id)
             }
         } else {
             if self.agent_id.as_ref() == agent::ZED_AGENT_ID.as_ref() {
-                format!("Follow the {}", self.agent_id)
+                format!("跟随{}", self.agent_id)
             } else {
-                format!("Follow {}", self.agent_id)
+                format!("跟随 {}", self.agent_id)
             }
         };
 
@@ -7376,7 +7351,7 @@ impl ThreadView {
                     Tooltip::with_meta(
                         tooltip_label.clone(),
                         Some(&Follow),
-                        "Track the agent's location as it reads and edits files.",
+                        "在智能体读取和编辑文件时跟踪其位置。",
                         cx,
                     )
                 }
@@ -7406,7 +7381,7 @@ impl Render for ResponseSpeedTooltip {
                                 .gap_4()
                                 .justify_between()
                                 .child(
-                                    Label::new("Cycle Response Speed")
+                                    Label::new("循环切换响应速度")
                                         .when(!enabled, |label| label.color(Color::Muted)),
                                 )
                                 .child(KeyBinding::for_action_in(
@@ -7422,9 +7397,9 @@ impl Render for ResponseSpeedTooltip {
                         .gap_4()
                         .justify_between()
                         .child(Label::new(if enabled {
-                            "Disable Fast Mode"
+                            "禁用快速模式"
                         } else {
-                            "Enable Fast Mode"
+                            "启用快速模式"
                         }))
                         .child(KeyBinding::for_action_in(&ToggleFastMode, &self.focus, cx)),
                 )
@@ -7470,7 +7445,7 @@ impl Render for TokenUsageTooltip {
             container
                 .min_w_40()
                 .child(
-                    Label::new("Context")
+                    Label::new("上下文")
                         .color(Color::Muted)
                         .size(LabelSize::Small),
                 )
@@ -7492,7 +7467,7 @@ impl Render for TokenUsageTooltip {
                             .child(
                                 h_flex()
                                     .gap_0p5()
-                                    .child(Label::new("Input:").color(Color::Muted).mr_0p5())
+                                    .child(Label::new("输入：").color(Color::Muted).mr_0p5())
                                     .child(Label::new(input_tokens))
                                     .child(Label::new("/").color(separator_color))
                                     .child(Label::new(input_max).color(Color::Muted)),
@@ -7500,7 +7475,7 @@ impl Render for TokenUsageTooltip {
                             .child(
                                 h_flex()
                                     .gap_0p5()
-                                    .child(Label::new("Output:").color(Color::Muted).mr_0p5())
+                                    .child(Label::new("输出：").color(Color::Muted).mr_0p5())
                                     .child(Label::new(output_tokens))
                                     .child(Label::new("/").color(separator_color))
                                     .child(Label::new(output_max).color(Color::Muted)),
@@ -7516,7 +7491,7 @@ impl Render for TokenUsageTooltip {
                             .border_t_1()
                             .border_color(cx.theme().colors().border_variant)
                             .child(
-                                Label::new("Cost")
+                                Label::new("费用")
                                     .color(Color::Muted)
                                     .size(LabelSize::Small),
                             )
@@ -7535,7 +7510,7 @@ impl Render for TokenUsageTooltip {
                                 .border_t_1()
                                 .border_color(cx.theme().colors().border_variant)
                                 .child(
-                                    Label::new("Rules")
+                                    Label::new("规则")
                                         .color(Color::Muted)
                                         .size(LabelSize::Small),
                                 )
@@ -7548,7 +7523,7 @@ impl Render for TokenUsageTooltip {
                                                 this.child(
                                                     Button::new(
                                                         "open-global-agents-md",
-                                                        "1 global rule",
+                                                        "1 条全局规则",
                                                     )
                                                     .end_icon(
                                                         Icon::new(IconName::ArrowUpRight)
@@ -7728,13 +7703,12 @@ fn sandbox_section(title: &str, policy: &SandboxPolicyDisplay, show_empty: bool)
     let mut section = SandboxSection::new(title.to_string());
 
     if show_empty || !write_empty {
-        section =
-            section.group(SandboxGroup::new("Write Access").rows(sandbox_fs_rows(&policy.fs)));
+        section = section.group(SandboxGroup::new("写入权限").rows(sandbox_fs_rows(&policy.fs)));
     }
 
     if show_empty || !network_empty {
         section = section
-            .group(SandboxGroup::new("Network Access").rows(sandbox_network_rows(&policy.network)));
+            .group(SandboxGroup::new("网络权限").rows(sandbox_network_rows(&policy.network)));
     }
 
     section
@@ -7766,7 +7740,7 @@ fn sandbox_fs_rows(fs: &SandboxFsDisplay) -> Vec<SandboxRow> {
     match fs {
         SandboxFsDisplay::Unrestricted => vec![SandboxRow::unrestricted_writes()],
         SandboxFsDisplay::Restricted(entries) if entries.is_empty() => {
-            vec![SandboxRow::message("None")]
+            vec![SandboxRow::message("无")]
         }
         SandboxFsDisplay::Restricted(entries) => entries
             .iter()
@@ -7786,12 +7760,12 @@ fn sandbox_fs_rows(fs: &SandboxFsDisplay) -> Vec<SandboxRow> {
 /// one row per allowed domain.
 fn sandbox_network_rows(network: &SandboxNetPolicy) -> Vec<SandboxRow> {
     match network {
-        SandboxNetPolicy::Unrestricted => vec![SandboxRow::message("All domains (unrestricted)")],
-        SandboxNetPolicy::Blocked => vec![SandboxRow::message("None")],
+        SandboxNetPolicy::Unrestricted => vec![SandboxRow::message("所有域名（不受限制）")],
+        SandboxNetPolicy::Blocked => vec![SandboxRow::message("无")],
         SandboxNetPolicy::Restricted {
             allowed_domains, ..
         } if allowed_domains.is_empty() => {
-            vec![SandboxRow::message("None")]
+            vec![SandboxRow::message("无")]
         }
         SandboxNetPolicy::Restricted {
             allowed_domains, ..
@@ -7963,7 +7937,7 @@ impl ThreadView {
                                                 if is_loading_contents {
                                                     div()
                                                         .id("loading-edited-message-content")
-                                                        .tooltip(Tooltip::text("Loading Added Context…"))
+                                                        .tooltip(Tooltip::text("正在加载已添加的上下文…"))
                                                         .child(loading_contents_spinner(IconSize::XSmall))
                                                         .into_any_element()
                                                 } else {
@@ -7971,9 +7945,9 @@ impl ThreadView {
                                                         .icon_color(Color::Muted)
                                                         .icon_size(IconSize::XSmall)
                                                         .tooltip(Tooltip::text(if matches!(rewind_target, Some(RewindTarget::Cursor(_))) {
-                                                            "Editing removes later messages. File changes are kept."
+                                                            "编辑会移除之后的消息。文件更改会保留。"
                                                         } else {
-                                                            "Editing will restart the thread from this point."
+                                                            "编辑将从此处重新开始会话。"
                                                         }))
                                                         .on_click(cx.listener({
                                                             let editor = editor.clone();
@@ -8000,16 +7974,16 @@ impl ThreadView {
                                                     move |_, _| {
                                                         v_flex()
                                                             .gap_1()
-                                                            .child(Label::new("Unavailable Editing"))
+                                                            .child(Label::new("无法编辑"))
                                                             .child(
                                                                 div().max_w_64().child(
                                                                     Label::new(if source_is_representable {
                                                                         format!(
-                                                                            "This message cannot be edited in {}.",
+                                                                            "无法在 {} 中编辑此消息。",
                                                                             agent_name
                                                                         )
                                                                     } else {
-                                                                        "This message contains unsupported content and cannot be edited or resent.".to_string()
+                                                                        "此消息包含不支持的内容，无法编辑或重新发送。".to_string()
                                                                     })
                                                                     .size(LabelSize::Small)
                                                                     .color(Color::Muted),
@@ -8200,13 +8174,15 @@ impl ThreadView {
                                         .size(IconSize::Small),
                                 )
                                 .child(
-                                    Label::new("Subagent Output")
+                                    Label::new("子智能体输出")
                                         .size(LabelSize::Custom(self.tool_name_font_size()))
                                         .color(Color::Muted),
                                 ),
                         )
                         .child(Divider::horizontal())
-                        .tooltip(Tooltip::text("Everything below this line was sent as output from this subagent to the main agent.")),
+                        .tooltip(Tooltip::text(
+                            "此线以下的全部内容是该子智能体发送给主智能体的输出。",
+                        )),
                 )
                 .child(primary)
                 .into_any_element()
@@ -8515,7 +8491,7 @@ impl ThreadView {
                     let thread = thread.clone();
                     CopyButton::new(("copy_agent_response", entry_ix), "")
                         .icon_size(IconSize::Small)
-                        .tooltip_label("Copy This Agent Response")
+                        .tooltip_label("复制此智能体回复")
                         .custom_on_click(move |_, cx| {
                             let entries = thread.read(cx).entries();
                             if let Some(text) =
@@ -8533,7 +8509,7 @@ impl ThreadView {
         )
         .icon_size(IconSize::Small)
         .icon_color(Color::Muted)
-        .tooltip(Tooltip::text("Scroll to User Message"))
+        .tooltip(Tooltip::text("滚动到用户消息"))
         .on_click(cx.listener(move |this, _, _, cx| {
             this.scroll_to_user_message_index(user_message_index, cx);
         }));
@@ -8542,7 +8518,7 @@ impl ThreadView {
             IconButton::new(("scroll_to_top", entry_ix), IconName::ArrowUp)
                 .icon_size(IconSize::Small)
                 .icon_color(Color::Muted)
-                .tooltip(Tooltip::text("Scroll to Top"))
+                .tooltip(Tooltip::text("滚动到顶部"))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.scroll_to_top(cx);
                 }))
@@ -8570,7 +8546,7 @@ impl ThreadView {
                     .last_turn_tokens
                     .filter(|&tokens| tokens > TOKEN_THRESHOLD)
                     .map(|tokens| {
-                        Label::new(format!("{} tokens", crate::humanize_token_count(tokens)))
+                        Label::new(format!("{} token", crate::humanize_token_count(tokens)))
                             .size(LabelSize::Small)
                             .color(Color::Muted)
                     })
@@ -8581,8 +8557,7 @@ impl ThreadView {
             .then(|| {
                 (self.is_subagent() && self.is_thread_feedback_enabled(cx)).then(|| {
                     let feedback = self.thread_feedback.feedback;
-                    let tooltip_meta =
-                        "Rating the thread sends all of your current conversation to the Zed team.";
+                    let tooltip_meta = "评价会话会将当前的全部对话发送给 Zed 团队。";
 
                     h_flex()
                         .child(
@@ -8594,17 +8569,16 @@ impl ThreadView {
                                 })
                                 .tooltip(move |window, cx| match feedback {
                                     Some(ThreadFeedback::Positive) => {
-                                        Tooltip::text("Thanks for your feedback!")(window, cx)
+                                        Tooltip::text("感谢你的反馈！")(window, cx)
                                     }
-                                    _ => Tooltip::with_meta(
-                                        "Helpful Response",
-                                        None,
-                                        tooltip_meta,
-                                        cx,
-                                    ),
+                                    _ => Tooltip::with_meta("有帮助的回复", None, tooltip_meta, cx),
                                 })
                                 .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.handle_feedback_click(ThreadFeedback::Positive, window, cx);
+                                    this.handle_feedback_click(
+                                        ThreadFeedback::Positive,
+                                        window,
+                                        cx,
+                                    );
                                 })),
                         )
                         .child(
@@ -8615,20 +8589,21 @@ impl ThreadView {
                                     _ => Color::Muted,
                                 })
                                 .tooltip(move |window, cx| match feedback {
-                                    Some(ThreadFeedback::Negative) => Tooltip::text(
-                                        "We appreciate your feedback and will use it to improve in the future.",
-                                    )(
-                                        window, cx
-                                    ),
-                                    _ => Tooltip::with_meta(
-                                        "Not Helpful Response",
-                                        None,
-                                        tooltip_meta,
-                                        cx,
-                                    ),
+                                    Some(ThreadFeedback::Negative) => {
+                                        Tooltip::text("感谢你的反馈，我们会据此在未来改进。")(
+                                            window, cx,
+                                        )
+                                    }
+                                    _ => {
+                                        Tooltip::with_meta("没有帮助的回复", None, tooltip_meta, cx)
+                                    }
                                 })
                                 .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.handle_feedback_click(ThreadFeedback::Negative, window, cx);
+                                    this.handle_feedback_click(
+                                        ThreadFeedback::Negative,
+                                        window,
+                                        cx,
+                                    );
                                 })),
                         )
                 })
@@ -9095,7 +9070,7 @@ impl ThreadView {
                     )
                     .child(
                         div().min_w(rems(8.)).child(
-                            LoadingLabel::new("Awaiting Confirmation")
+                            LoadingLabel::new("等待确认")
                                 .size(LabelSize::Small)
                                 .color(Color::Muted)
                                 .single_line(),
@@ -9129,7 +9104,7 @@ impl ThreadView {
                                 .color(Color::Muted),
                         )
                         .child(
-                            Label::new(format!("{} tokens", tokens))
+                            Label::new(format!("{} token", tokens))
                                 .size(LabelSize::Small)
                                 .color(Color::Muted),
                         ),
@@ -9256,7 +9231,7 @@ impl ThreadView {
                                 div()
                                     .text_size(self.tool_name_font_size())
                                     .text_color(cx.theme().colors().text_muted)
-                                    .child("Thinking"),
+                                    .child("思考"),
                             ),
                     )
                     .child(
@@ -9338,8 +9313,8 @@ impl ThreadView {
                     let selected_markdown = markdown
                         .and_then(|markdown| markdown.context_menu_selected_markdown().cloned());
 
-                    let copy_this_agent_response =
-                        ContextMenuEntry::new("Copy This Agent Response").handler({
+                    let copy_this_agent_response = ContextMenuEntry::new("复制此智能体回复")
+                        .handler({
                             let entity = entity.clone();
                             move |_, cx| {
                                 entity.update(cx, |this, cx| {
@@ -9354,7 +9329,7 @@ impl ThreadView {
                         });
 
                     let scroll_item = if is_at_top {
-                        ContextMenuEntry::new("Scroll to Bottom").handler({
+                        ContextMenuEntry::new("滚动到底部").handler({
                             let entity = entity.clone();
                             move |_, cx| {
                                 entity.update(cx, |this, cx| {
@@ -9363,7 +9338,7 @@ impl ThreadView {
                             }
                         })
                     } else {
-                        ContextMenuEntry::new("Scroll to Top").handler({
+                        ContextMenuEntry::new("滚动到顶部").handler({
                             let entity = entity.clone();
                             move |_, cx| {
                                 entity.update(cx, |this, cx| {
@@ -9373,7 +9348,7 @@ impl ThreadView {
                         })
                     };
 
-                    let open_thread_as_markdown = ContextMenuEntry::new("Open Thread as Markdown")
+                    let open_thread_as_markdown = ContextMenuEntry::new("以 Markdown 打开会话")
                         .handler({
                             let entity = entity.clone();
                             let workspace = workspace.clone();
@@ -9390,13 +9365,13 @@ impl ThreadView {
 
                     menu.when_some(focus, |menu, focus| menu.context(focus))
                         .when_some(context_menu_link, |menu, url| {
-                            menu.entry("Copy Link", None, move |_, cx| {
+                            menu.entry("复制链接", None, move |_, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(url.to_string()));
                             })
                             .separator()
                         })
                         .when_some(selected_text, |menu, selected_text| {
-                            menu.entry("Copy", Some(Box::new(markdown::Copy)), move |_, cx| {
+                            menu.entry("复制", Some(Box::new(markdown::Copy)), move |_, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(
                                     selected_text.to_string(),
                                 ));
@@ -9404,7 +9379,7 @@ impl ThreadView {
                         })
                         .when_some(selected_markdown, |menu, selected_markdown| {
                             menu.entry(
-                                "Copy as Markdown",
+                                "复制为 Markdown",
                                 Some(Box::new(markdown::CopyAsMarkdown)),
                                 move |_, cx| {
                                     cx.write_to_clipboard(ClipboardItem::new_string(
@@ -9551,7 +9526,7 @@ impl ThreadView {
                     .child(
                         Button::new(("session-message-participant", entry_ix), label)
                             .label_size(LabelSize::Small)
-                            .tooltip(Tooltip::text("Open Session"))
+                            .tooltip(Tooltip::text("打开会话"))
                             .on_click(cx.listener({
                                 let session_id = session_id.clone();
                                 move |this, _, window, cx| {
@@ -9566,7 +9541,7 @@ impl ThreadView {
                     )
                     .into_any_element(),
                 // The RFD allows messages naming a session this conversation never learned about.
-                None => Label::new("Unavailable Session")
+                None => Label::new("会话不可用")
                     .size(LabelSize::Small)
                     .color(Color::Muted)
                     .into_any_element(),
@@ -9679,7 +9654,7 @@ impl ThreadView {
         let conversation = self.conversation.read(cx);
         let thread = conversation.thread(session_id)?.read(cx);
         Some(if thread.parent_session_id().is_none() {
-            "Main Agent".into()
+            "主智能体".into()
         } else {
             subagent_label(thread)
         })
@@ -9717,7 +9692,7 @@ impl ThreadView {
         let run_command_label = if is_preview {
             Some(
                 h_flex().h_6().child(
-                    Label::new("Run Command")
+                    Label::new("运行命令")
                         .buffer_font(cx)
                         .size(LabelSize::XSmall)
                         .color(Color::Muted),
@@ -9738,7 +9713,7 @@ impl ThreadView {
             });
         let copy_button_id = SharedString::from(format!("{group}-copy-command"));
         let copy_button = CopyButton::new(copy_button_id, command_text)
-            .tooltip_label("Copy Command")
+            .tooltip_label("复制命令")
             .visible_on_hover(group.clone());
 
         v_flex()
@@ -9843,7 +9818,7 @@ impl ThreadView {
                     )
                 }
             } else {
-                "Output was truncated".to_string()
+                "输出已被截断".to_string()
             }
         });
 
@@ -9895,7 +9870,7 @@ impl ThreadView {
                 .on_stop(cx.listener(move |this, _event, _window, cx| {
                     this.cancel_terminal(terminal_id.clone(), cx);
                 }))
-                .stop_description("Asks the agent to stop this process. Its output stays here.")
+                .stop_description("请求智能体停止此进程。其输出会保留在此处。")
         })
         .when_some(truncated_tooltip, |header, tooltip| {
             header.truncated(tooltip)
@@ -9995,7 +9970,7 @@ impl ThreadView {
         let (title, detail, docs_section): (SharedString, SharedString, Option<&'static str>) =
             match reason {
                 SandboxNotAppliedReason::CreationFailed(error) => (
-                    "Couldn't create a sandbox".into(),
+                    "无法创建沙盒".into(),
                     error.user_facing_message().into(),
                     Some(error.docs_section()),
                 ),
@@ -10007,15 +9982,13 @@ impl ThreadView {
                         .as_ref()
                         .map(|error| {
                             SharedString::from(format!(
-                                "Allowed for this thread after the sandbox failed: {}",
+                                "沙盒失败后已允许此会话执行：{}",
                                 error.user_facing_message()
                             ))
                         })
-                        .unwrap_or_else(|| {
-                            "Unsandboxed execution is allowed for the rest of this thread.".into()
-                        });
+                        .unwrap_or_else(|| "在此会话的剩余时间内允许无沙盒执行。".into());
                     let docs_section = thread_error.as_ref().map(|error| error.docs_section());
-                    ("Ran without sandbox".into(), detail, docs_section)
+                    ("未使用沙盒运行".into(), detail, docs_section)
                 }
             };
 
@@ -10256,9 +10229,9 @@ impl ThreadView {
                                 self.expanded_tool_call_raw_inputs.contains(&tool_call.id);
 
                             let input_header = if is_raw_input_expanded {
-                                "Raw Input:"
+                                "原始输入："
                             } else {
-                                "View Raw Input"
+                                "查看原始输入"
                             };
 
                             this.child(
@@ -10344,7 +10317,7 @@ impl ThreadView {
                                 .gap_1()
                                 .border_l_1()
                                 .border_color(self.tool_card_border_color(cx))
-                                .child(input_output_header("Raw Input:".into()))
+                                .child(input_output_header("原始输入：".into()))
                                 .children(tool_call.raw_input_markdown.clone().map(|input| {
                                     div().id(("tool-call-raw-input-markdown", entry_ix)).child(
                                         self.render_markdown(
@@ -10523,7 +10496,7 @@ impl ThreadView {
                                                             div()
                                                                 .id(entry_ix)
                                                                 .tooltip(Tooltip::text(
-                                                                    "Interrupted Edit",
+                                                                    "已中断的编辑",
                                                                 ))
                                                                 .child(
                                                                     Icon::new(IconName::XCircle)
@@ -10556,9 +10529,9 @@ impl ThreadView {
                                                             .icon_size(IconSize::Small)
                                                             .tooltip(move |_, cx| {
                                                                 Tooltip::with_meta(
-                                                                    "Discard Interrupted Edit",
+                                                                    "丢弃已中断的编辑",
                                                                     None,
-                                                                    "You can discard this interrupted partial edit and restore the original file content.",
+                                                                    "你可以丢弃这个中断的部分编辑，并恢复原始文件内容。",
                                                                     cx,
                                                                 )
                                                             })
@@ -10588,7 +10561,7 @@ impl ThreadView {
                                                 div()
                                                     .id(("paused-tool-call", entry_ix))
                                                     .pr_0p5()
-                                                    .tooltip(Tooltip::text("Paused"))
+                                                    .tooltip(Tooltip::text("已暂停"))
                                                     .child(
                                                         Icon::new(IconName::DebugPause)
                                                             .color(Color::Muted)
@@ -10606,7 +10579,7 @@ impl ThreadView {
                                             )
                                             .icon_size(IconSize::Small)
                                             .icon_color(Color::Error)
-                                            .tooltip(Tooltip::text("Stop Tool Call"))
+                                            .tooltip(Tooltip::text("停止工具调用"))
                                             .on_click(cx.listener(
                                                 move |this, _, _window, cx| {
                                                     this.cancel_tool_call(
@@ -10619,7 +10592,7 @@ impl ThreadView {
                                     })
                                     .when(tool_call_output_focus, |this| {
                                         this.child(
-                                            Button::new("open-file-button", "Open File")
+                                            Button::new("open-file-button", "打开文件")
                                                 .style(ButtonStyle::Outlined)
                                                 .label_size(LabelSize::Small)
                                                 .key_binding(
@@ -10696,7 +10669,7 @@ impl ThreadView {
     ) -> AnyElement {
         let url = zed_urls::sandboxing_docs(section, cx);
 
-        Button::new(id, "View Sandboxing Docs")
+        Button::new(id, "查看沙盒文档")
             .label_size(LabelSize::Small)
             .color(Color::Muted)
             .end_icon(
@@ -10706,7 +10679,7 @@ impl ThreadView {
             )
             .tooltip({
                 let url = url.clone();
-                move |_, cx| Tooltip::with_meta("Open Docs", None, url.clone(), cx)
+                move |_, cx| Tooltip::with_meta("打开文档", None, url.clone(), cx)
             })
             .on_click(move |_, _, cx| cx.open_url(&url))
             .into_any_element()
@@ -10786,7 +10759,7 @@ impl ThreadView {
                             h_flex()
                                 .gap_1()
                                 .child(
-                                    Label::new("Network access")
+                                    Label::new("网络访问")
                                         .size(LabelSize::Small)
                                         .color(Color::Muted),
                                 )
@@ -10884,7 +10857,7 @@ impl ThreadView {
                             h_flex()
                                 .gap_1()
                                 .child(
-                                    Label::new("Write Access")
+                                    Label::new("写入权限")
                                         .size(LabelSize::Small)
                                         .color(Color::Muted),
                                 )
@@ -10930,7 +10903,7 @@ impl ThreadView {
                         .size(IconSize::Small),
                 )
                 .child(
-                    Label::new("Runs without the OS sandbox")
+                    Label::new("在没有操作系统沙盒的情况下运行")
                         .size(LabelSize::Small)
                         .color(Color::Muted),
                 )
@@ -10942,7 +10915,7 @@ impl ThreadView {
                 .py_1()
                 .gap_0p5()
                 .child(
-                    Label::new("Reason")
+                    Label::new("原因")
                         .size(LabelSize::XSmall)
                         .color(Color::Muted),
                 )
@@ -11069,25 +11042,24 @@ impl ThreadView {
                     .gap_1p5()
                     .items_start()
                     .child(
-                        h_flex()
-                            .h(line_height)
-                            .flex_none()
-                            .justify_center()
-                            .child(
-                                Icon::new(IconName::Warning)
-                                    .size(IconSize::Small)
-                                    .color(Color::Error),
-                            ),
+                        h_flex().h(line_height).flex_none().justify_center().child(
+                            Icon::new(IconName::Warning)
+                                .size(IconSize::Small)
+                                .color(Color::Error),
+                        ),
                     )
                     .child(
-                        v_flex().min_w_0().flex_1().gap_1().children(findings.iter().map(
-                            |(value, suspicious)| {
+                        v_flex()
+                            .min_w_0()
+                            .flex_1()
+                            .gap_1()
+                            .children(findings.iter().map(|(value, suspicious)| {
                                 v_flex()
                                     .min_w_0()
                                     .gap_0p5()
                                     .child(
                                         Label::new(format!(
-                                            "“{value}” contains potentially surprising Unicode characters"
+                                            "“{value}”包含可能出人意料的 Unicode 字符"
                                         ))
                                         .size(LabelSize::Small)
                                         .color(Color::Error),
@@ -11100,14 +11072,13 @@ impl ThreadView {
                                                 .buffer_font(cx)
                                         }),
                                     ))
-                            },
-                        )),
+                            })),
                     )
                     .child(
                         IconButton::new("configure-confusable-warning", IconName::Settings)
                             .icon_size(IconSize::Small)
                             .icon_color(Color::Muted)
-                            .tooltip(Tooltip::text("Configure unicode confusables warning"))
+                            .tooltip(Tooltip::text("配置易混淆 Unicode 警告"))
                             .on_click(|_, window, cx| {
                                 window.dispatch_action(
                                     Box::new(zed_actions::OpenSettingsAt {
@@ -11128,7 +11099,7 @@ impl ThreadView {
                         ToggleState::Unselected
                     },
                 )
-                .label("I understand and wish to proceed")
+                .label("我已了解并希望继续")
                 .label_size(LabelSize::Small)
                 .on_click(cx.listener({
                     let tool_call_id = tool_call_id.clone();
@@ -11174,7 +11145,7 @@ impl ThreadView {
                     .min_w_0()
                     .gap_0p5()
                     .child(
-                        Label::new("Couldn't create a sandbox")
+                        Label::new("无法创建沙盒")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     )
@@ -11233,17 +11204,17 @@ impl ThreadView {
             .bg(cx.theme().colors().editor_background)
             .map(|this| {
                 if is_redirected {
-                    this.child(captioned_path("Source".into(), requested_display, cx))
+                    this.child(captioned_path("来源".into(), requested_display, cx))
                         .child(
                             Icon::new(IconName::ArrowDown)
                                 .color(Color::Muted)
                                 .size(IconSize::Small),
                         )
-                        .child(captioned_path("Target".into(), granted_display, cx))
+                        .child(captioned_path("目标".into(), granted_display, cx))
                 } else {
                     // Not a genuine redirect: show what the user asked for (e.g.
                     // the `C:\...` path), not the internal Linux canonical.
-                    this.child(captioned_path("Write Path".into(), requested_display, cx))
+                    this.child(captioned_path("写入路径".into(), requested_display, cx))
                 }
             })
             .child(Divider::horizontal())
@@ -11333,13 +11304,13 @@ impl ThreadView {
 
         let dropdown_label: SharedString =
             if matches!(selection, Some(PermissionSelection::SelectedPatterns(_))) {
-                "Always for selected commands".into()
+                "对所选命令始终允许".into()
             } else {
                 choices
                     .get(selected_index)
                     .or(choices.last())
                     .map(|choice| choice.label())
-                    .unwrap_or_else(|| "Only this time".into())
+                    .unwrap_or_else(|| "仅此一次".into())
             };
         let permission_buttons_selector = {
             let session_id = session_id.clone();
@@ -11385,7 +11356,7 @@ impl ThreadView {
                 h_flex()
                     .gap_0p5()
                     .child(
-                        Button::new(("allow-btn", entry_ix), "Allow")
+                        Button::new(("allow-btn", entry_ix), "允许")
                             .disabled(allow_disabled)
                             .start_icon(
                                 Icon::new(IconName::Check)
@@ -11417,7 +11388,7 @@ impl ThreadView {
                             })),
                     )
                     .child(
-                        Button::new(("deny-btn", entry_ix), "Deny")
+                        Button::new(("deny-btn", entry_ix), "拒绝")
                             .start_icon(
                                 Icon::new(IconName::Close)
                                     .size(IconSize::XSmall)
@@ -11554,7 +11525,7 @@ impl ThreadView {
             .map(|(i, cp)| {
                 (
                     i,
-                    SharedString::from(format!("Always for `{}` commands", cp.display_name)),
+                    SharedString::from(format!("对 `{}` 命令始终允许", cp.display_name)),
                 )
             })
             .collect();
@@ -11641,7 +11612,7 @@ impl ThreadView {
                             );
                         }
 
-                        menu = menu.separator().header("Select Options…");
+                        menu = menu.separator().header("选择选项…");
 
                         for (pattern_index, label) in patterns.iter() {
                             let label = label.clone();
@@ -11681,7 +11652,7 @@ impl ThreadView {
                                 .py_1()
                                 .w_full()
                                 .child(
-                                    Button::new("apply-patterns", "Apply")
+                                    Button::new("apply-patterns", "应用")
                                         .full_width()
                                         .style(ButtonStyle::Outlined)
                                         .label_size(LabelSize::Small)
@@ -12018,7 +11989,7 @@ impl ThreadView {
                             cx,
                         ),
                     )
-                    .tooltip(Tooltip::text("Go to File"))
+                    .tooltip(Tooltip::text("转到文件"))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.open_tool_call_location(entry_ix, 0, window, cx);
                     }))
@@ -12172,7 +12143,7 @@ impl ThreadView {
                             )
                             .when(file.hunks.is_empty(), |this| {
                                 this.child(
-                                    Label::new("No text preview available")
+                                    Label::new("没有可用的文本预览")
                                         .size(LabelSize::XSmall)
                                         .color(Color::Muted),
                                 )
@@ -12199,7 +12170,7 @@ impl ThreadView {
                         render.files.is_empty() && render.fallback.is_none(),
                         |this| {
                             this.p_2().child(
-                                Label::new("No text preview available")
+                                Label::new("没有可用的文本预览")
                                     .size(LabelSize::XSmall)
                                     .color(Color::Muted),
                             )
@@ -12250,7 +12221,7 @@ impl ThreadView {
                 .child(
                     Button::new(SharedString::from(element_id), label)
                         .label_size(LabelSize::Small)
-                        .tooltip(Tooltip::text("Open Session"))
+                        .tooltip(Tooltip::text("打开会话"))
                         .on_click(cx.listener({
                             let session_id = reference.session_id.clone();
                             move |this, _, window, cx| {
@@ -12266,7 +12237,7 @@ impl ThreadView {
                 .into_any_element(),
             // The reference is display-only, so a session this conversation has no thread for
             // is shown rather than loaded.
-            None => Label::new("Unavailable Session")
+            None => Label::new("会话不可用")
                 .size(LabelSize::Small)
                 .color(Color::Muted)
                 .into_any_element(),
@@ -12585,7 +12556,7 @@ impl ThreadView {
             .when_some(location, |this, _loc| {
                 this.child(
                     h_flex().w_full().justify_end().child(
-                        Button::new(("go-to-file", entry_ix), "Go to File")
+                        Button::new(("go-to-file", entry_ix), "转到文件")
                             .label_size(LabelSize::Small)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.open_tool_call_location(entry_ix, 0, window, cx);
@@ -12707,7 +12678,7 @@ impl ThreadView {
                         .child(Icon::new(IconName::Circle).size(IconSize::Small).color(
                             Color::Custom(cx.theme().colors().icon_disabled.opacity(0.5)),
                         ))
-                        .tooltip(Tooltip::text("Subagent Cancelled"))
+                        .tooltip(Tooltip::text("子智能体已取消"))
                         .into_any_element()
                 }
                 SubagentStatus::Failed => div()
@@ -12717,7 +12688,7 @@ impl ThreadView {
                             .size(IconSize::Small)
                             .color(Color::Error),
                     )
-                    .tooltip(Tooltip::text("Subagent Failed"))
+                    .tooltip(Tooltip::text("子智能体失败"))
                     .into_any_element(),
                 SubagentStatus::Completed => Icon::new(IconName::Check)
                     .size(IconSize::Small)
@@ -12730,7 +12701,7 @@ impl ThreadView {
                             .size(IconSize::Small)
                             .color(Color::Muted),
                     )
-                    .tooltip(Tooltip::text("Subagent idle; outcome unknown"))
+                    .tooltip(Tooltip::text("子智能体空闲，结果未知"))
                     .into_any_element(),
                 SubagentStatus::Unknown => div()
                     .id(status_icon)
@@ -12739,7 +12710,7 @@ impl ThreadView {
                             .size(IconSize::Small)
                             .color(Color::Muted),
                     )
-                    .tooltip(Tooltip::text("Subagent Status Unknown"))
+                    .tooltip(Tooltip::text("子智能体状态未知"))
                     .into_any_element(),
             });
 
@@ -12762,9 +12733,9 @@ impl ThreadView {
         let has_expandable_content = has_entries || description.is_some();
 
         let tooltip_meta_description = if is_expanded {
-            "Click to Collapse"
+            "点击折叠"
         } else {
-            "Click to Preview"
+            "点击预览"
         };
 
         let error_message = state.error.clone();
@@ -12834,12 +12805,12 @@ impl ThreadView {
                                                 .gap_1p5()
                                                 .child(
                                                     Label::new(format!(
-                                                        "— {} {} changed",
+                                                        "— {} 个{}已更改",
                                                         files_changed,
                                                         if files_changed == 1 {
-                                                            "file"
+                                                            "文件"
                                                         } else {
-                                                            "files"
+                                                            "文件"
                                                         }
                                                     ))
                                                     .size(LabelSize::Custom(
@@ -12908,7 +12879,7 @@ impl ThreadView {
                                     )
                                     .icon_size(IconSize::Small)
                                     .icon_color(Color::Error)
-                                    .tooltip(Tooltip::text("Stop Subagent"))
+                                    .tooltip(Tooltip::text("停止子智能体"))
                                     .when_some(
                                         thread_view
                                             .as_ref()
@@ -12965,7 +12936,7 @@ impl ThreadView {
                             .color(Color::Muted)
                             .size(IconSize::Small),
                     )
-                    .tooltip(Tooltip::text("Make Subagent Full Screen"))
+                    .tooltip(Tooltip::text("将子智能体全屏显示"))
                     .on_click(cx.listener(move |this, _event, window, cx| {
                         telemetry::event!("Subagent Maximized");
                         this.server_view
@@ -13165,7 +13136,7 @@ impl ThreadView {
             }
             ThreadError::ZedPaymentRequired => self.render_zed_payment_required_error(cx),
             ThreadError::RateLimitExceeded { provider } => self.render_error_callout(
-                "Rate Limit Reached",
+                "已达到速率限制",
                 format!(
                     "{provider}'s rate limit was reached. Zed will retry automatically. \
                     You can also wait a moment and try again."
@@ -13176,7 +13147,7 @@ impl ThreadView {
                 cx,
             ),
             ThreadError::ServerOverloaded { provider } => self.render_error_callout(
-                "Provider Unavailable",
+                "提供商不可用",
                 format!(
                     "{provider}'s servers are temporarily unavailable. Zed will retry \
                     automatically. If the problem persists, check the provider's status page."
@@ -13190,13 +13161,11 @@ impl ThreadView {
             ThreadError::NoCredentials { provider } => {
                 let message = Self::provider_by_name(provider, cx)
                     .map(|provider| provider.missing_credentials_error_message())
-                    .unwrap_or_else(|| {
-                        format!("No credentials are configured for {provider}.").into()
-                    });
-                self.render_error_callout("Credentials Missing", message, false, true, cx)
+                    .unwrap_or_else(|| format!("未为 {provider} 配置凭据。").into());
+                self.render_error_callout("缺少凭据", message, false, true, cx)
             }
             ThreadError::StreamError { provider } => self.render_error_callout(
-                "Connection Interrupted",
+                "连接中断",
                 format!(
                     "The connection to {provider}'s API was interrupted. Zed will retry \
                     automatically. If the problem persists, check your network connection."
@@ -13209,25 +13178,22 @@ impl ThreadView {
             ThreadError::AuthenticationFailed { provider } => {
                 let message = Self::provider_by_name(provider, cx)
                     .map(|provider| provider.authentication_error_message())
-                    .unwrap_or_else(|| format!("Could not authenticate with {provider}.").into());
-                self.render_error_callout("Authentication Failed", message, false, false, cx)
+                    .unwrap_or_else(|| format!("无法通过 {provider} 的身份验证。").into());
+                self.render_error_callout("身份验证失败", message, false, false, cx)
             }
             ThreadError::PermissionDenied { provider, message } => {
-                let message: SharedString = message.clone().unwrap_or_else(|| {
-                    format!("{provider} rejected the request due to insufficient permissions.")
-                        .into()
-                });
+                let message: SharedString = message
+                    .clone()
+                    .unwrap_or_else(|| format!("{provider} 因权限不足拒绝了请求。").into());
 
-                self.render_error_callout("Permission Denied", message, false, false, cx)
+                self.render_error_callout("权限被拒绝", message, false, false, cx)
             }
             ThreadError::ProviderRejection { message } => {
-                self.render_error_callout("Request Failed", message.clone(), true, false, cx)
+                self.render_error_callout("请求失败", message.clone(), true, false, cx)
             }
             ThreadError::MaxOutputTokens => self.render_error_callout(
-                "Output Limit Reached",
-                "The model stopped because it reached its maximum output length. \
-                You can ask it to continue where it left off."
-                    .into(),
+                "已达到输出上限",
+                "模型因达到最大输出长度而停止。你可以让它从中断处继续。".into(),
                 false,
                 false,
                 cx,
@@ -13236,15 +13202,15 @@ impl ThreadView {
                 .render_model_not_available_error(cx)
                 .unwrap_or_else(|| {
                     self.render_error_callout(
-                        "No Model Selected",
-                        "Select a model from the model picker below to get started.".into(),
+                        "未选择模型",
+                        "请从下方的模型选择器中选择一个模型以开始使用。".into(),
                         false,
                         false,
                         cx,
                     )
                 }),
             ThreadError::ApiError { provider } => self.render_error_callout(
-                "API Error",
+                "API 错误",
                 format!(
                     "{provider}'s API returned an unexpected error. \
                     If the problem persists, try switching models or restarting Zed."
@@ -13262,15 +13228,13 @@ impl ThreadView {
     fn render_refusal_error(&self, cx: &mut Context<'_, Self>) -> Callout {
         let model_or_agent_name = self.current_model_name(cx);
         let refusal_message = format!(
-            "{} refused to respond to this prompt. \
-            This can happen when a model believes the prompt violates its content policy \
-            or safety guidelines, so rephrasing it can sometimes address the issue.",
+            "{} 拒绝响应此提示词。当模型认为提示词违反其内容政策或安全准则时可能出现这种情况，换一种说法有时可以解决问题。",
             model_or_agent_name
         );
 
         Callout::new()
             .severity(Severity::Error)
-            .title("Request Refused")
+            .title("请求被拒绝")
             .icon(IconName::XCircle)
             .description(refusal_message.clone())
             .actions_slot(self.create_copy_button(&refusal_message))
@@ -13284,7 +13248,7 @@ impl ThreadView {
     ) -> Callout {
         Callout::new()
             .severity(Severity::Error)
-            .title("Authentication Required")
+            .title("需要身份验证")
             .icon(IconName::XCircle)
             .description(error.clone())
             .actions_slot(
@@ -13297,9 +13261,9 @@ impl ThreadView {
     }
 
     fn render_zed_payment_required_error(&self, cx: &mut Context<Self>) -> Callout {
-        const ERROR_MESSAGE: &str =
-            "You reached your free usage limit. Upgrade to Zed Pro for more prompts.";
-        const PLAN_WITHOUT_HOSTED_MODELS_ERROR_MESSAGE: &str = "Your organization's plan doesn't have access to Zed's hosted models. Create a new organization to subscribe to a plan that does.";
+        const ERROR_MESSAGE: &str = "你已达到免费用量上限。升级到 Zed Pro 可获得更多提示次数。";
+        const PLAN_WITHOUT_HOSTED_MODELS_ERROR_MESSAGE: &str =
+            "你所在组织的套餐无法使用 Zed 托管的模型。请创建新组织并订阅支持的套餐。";
 
         let is_on_zed_trial_or_pay_as_you_go = matches!(
             self.thread
@@ -13314,7 +13278,7 @@ impl ThreadView {
         let (message, action) = if is_on_zed_trial_or_pay_as_you_go {
             (
                 PLAN_WITHOUT_HOSTED_MODELS_ERROR_MESSAGE,
-                Button::new("manage_subscription", "Manage Subscription")
+                Button::new("manage_subscription", "管理订阅")
                     .label_size(LabelSize::Small)
                     .style(ButtonStyle::Tinted(ui::TintColor::Accent))
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -13330,7 +13294,7 @@ impl ThreadView {
         Callout::new()
             .severity(Severity::Error)
             .icon(IconName::XCircle)
-            .title("Free Usage Exceeded")
+            .title("已超出免费用量")
             .description(message)
             .actions_slot(
                 h_flex()
@@ -13386,36 +13350,30 @@ impl ThreadView {
                     {
                         if !provider.is_authenticated(cx) {
                             (
-                                format!("Failed to authenticate with {} provider", provider.name())
-                                    .into(),
-                                "Open the settings to configure the selected provider".into(),
+                                format!("无法通过 {} 提供商的身份验证", provider.name()).into(),
+                                "打开设置以配置所选提供商".into(),
                             )
                         } else {
                             (
-                                format!("Model {} was not found", selected_model.model.0).into(),
-                                "You may need to reconfigure authentication for this provider"
-                                    .into(),
+                                format!("未找到模型 {}", selected_model.model.0).into(),
+                                "你可能需要为此提供商重新配置身份验证".into(),
                             )
                         }
                     } else {
                         (
-                            format!("Provider {} was not found", selected_model.provider).into(),
-                            "Open the settings to configure providers".into(),
+                            format!("未找到提供商 {}", selected_model.provider).into(),
+                            "打开设置以配置提供商".into(),
                         )
                     }
                 }
                 agent::ThreadModel::Unset => {
                     if has_authenticated_provider {
                         (
-                            "No model selected".into(),
-                            "Choose a different model or configure other providers to get started"
-                                .into(),
+                            "未选择模型".into(),
+                            "选择其他模型或配置其他提供商以开始使用".into(),
                         )
                     } else {
-                        (
-                            "No model selected".into(),
-                            "Configure a provider to get started".into(),
-                        )
+                        ("未选择模型".into(), "配置提供商以开始使用".into())
                     }
                 }
             };
@@ -13439,7 +13397,7 @@ impl ThreadView {
     }
 
     fn open_llm_providers_settings_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("configure-llm-provider", "Configure Provider")
+        Button::new("configure-llm-provider", "配置提供商")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Filled)
             .on_click(cx.listener(|this, _, window, cx| {
@@ -13455,7 +13413,7 @@ impl ThreadView {
     }
 
     fn open_model_selector_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("open-model-selector", "Select Model")
+        Button::new("open-model-selector", "选择模型")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Filled)
             .key_binding(KeyBinding::for_action(&ToggleModelSelector, cx))
@@ -13466,13 +13424,13 @@ impl ThreadView {
     }
 
     fn render_prompt_too_large_error(&self, cx: &mut Context<Self>) -> Callout {
-        const MESSAGE: &str = "This conversation is too long for the model's context window. \
-            Start a new thread or remove some attached files to continue.";
+        const MESSAGE: &str =
+            "此对话对于模型的上下文窗口来说过长。请新建会话，或移除部分附加文件后继续。";
 
         Callout::new()
             .severity(Severity::Error)
             .icon(IconName::XCircle)
-            .title("Context Too Large")
+            .title("上下文过大")
             .description(MESSAGE)
             .actions_slot(
                 h_flex()
@@ -13484,7 +13442,7 @@ impl ThreadView {
     }
 
     fn retry_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("retry", "Retry")
+        Button::new("retry", "重试")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Filled)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -13493,7 +13451,7 @@ impl ThreadView {
     }
 
     fn new_thread_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("new_thread", "New Thread")
+        Button::new("new_thread", "新建会话")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Filled)
             .on_click(cx.listener(|this, _, window, cx| {
@@ -13503,7 +13461,7 @@ impl ThreadView {
     }
 
     fn upgrade_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("upgrade", "Upgrade")
+        Button::new("upgrade", "升级")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Tinted(ui::TintColor::Accent))
             .on_click(cx.listener({
@@ -13515,7 +13473,7 @@ impl ThreadView {
     }
 
     fn authenticate_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Button::new("authenticate", "Authenticate")
+        Button::new("authenticate", "身份验证")
             .label_size(LabelSize::Small)
             .style(ButtonStyle::Filled)
             .on_click(cx.listener({
@@ -13619,7 +13577,7 @@ impl ThreadView {
         Callout::new()
             .severity(Severity::Error)
             .icon(IconName::XCircle)
-            .title("An Error Happened")
+            .title("发生错误")
             .description_slot(description)
             .actions_slot(
                 h_flex()
@@ -13628,7 +13586,7 @@ impl ThreadView {
                         this.child(
                             IconButton::new("retry", IconName::RotateCw)
                                 .icon_size(IconSize::Small)
-                                .tooltip(Tooltip::text("Retry Generation"))
+                                .tooltip(Tooltip::text("重新生成"))
                                 .on_click(cx.listener(|this, _, _window, cx| {
                                     this.retry_generation(cx);
                                 })),
@@ -13664,13 +13622,13 @@ impl ThreadView {
     fn create_copy_button(&self, message: impl Into<String>) -> impl IntoElement {
         let message = message.into();
 
-        CopyButton::new("copy-error-message", message).tooltip_label("Copy Error Message")
+        CopyButton::new("copy-error-message", message).tooltip_label("复制错误信息")
     }
 
     fn dismiss_error_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
         IconButton::new("dismiss", IconName::Close)
             .icon_size(IconSize::Small)
-            .tooltip(Tooltip::text("Dismiss"))
+            .tooltip(Tooltip::text("关闭"))
             .on_click(cx.listener({
                 move |this, _, _, cx| {
                     this.clear_thread_error(cx);
@@ -13683,10 +13641,10 @@ impl ThreadView {
             .border_position(self.callout_border_position())
             .icon(IconName::Warning)
             .severity(Severity::Warning)
-            .title("Codex on Windows")
-            .description("For best performance, run Codex in Windows Subsystem for Linux (WSL2)")
+            .title("Windows 上的 Codex")
+            .description("为获得最佳性能，请在适用于 Linux 的 Windows 子系统（WSL2）中运行 Codex")
             .actions_slot(
-                Button::new("open-wsl-modal", "Open in WSL").on_click(cx.listener({
+                Button::new("open-wsl-modal", "在 WSL 中打开").on_click(cx.listener({
                     move |_, _, _window, cx| {
                         #[cfg(windows)]
                         _window.dispatch_action(
@@ -13701,7 +13659,7 @@ impl ThreadView {
                 IconButton::new("dismiss", IconName::Close)
                     .icon_size(IconSize::Small)
                     .icon_color(Color::Muted)
-                    .tooltip(Tooltip::text("Dismiss Warning"))
+                    .tooltip(Tooltip::text("忽略警告"))
                     .on_click(cx.listener({
                         move |this, _, _, cx| {
                             this.show_codex_windows_warning = false;
@@ -13766,11 +13724,9 @@ impl ThreadView {
                 let target = issue.clone();
 
                 let title = match issue.kind {
-                    SkillLoadingIssueKind::LoadFailed => "Skill Failed to Load",
+                    SkillLoadingIssueKind::LoadFailed => "技能加载失败",
                     SkillLoadingIssueKind::DescriptionTooLong => unreachable!(),
-                    SkillLoadingIssueKind::CatalogBudgetExceeded => {
-                        "Skill Omitted from Model Catalog"
-                    }
+                    SkillLoadingIssueKind::CatalogBudgetExceeded => "技能未包含在模型目录中",
                 };
 
                 Callout::new()
@@ -13779,7 +13735,7 @@ impl ThreadView {
                     .title(title)
                     .description(format!("{}\n{path_label}", issue.message))
                     .actions_slot(
-                        Button::new(("open-skill-file", index), "Open Skill")
+                        Button::new(("open-skill-file", index), "打开技能")
                             .style(ButtonStyle::Outlined)
                             .label_size(LabelSize::Small)
                             .on_click(cx.listener(move |_, _, window, cx| {
@@ -13801,7 +13757,7 @@ impl ThreadView {
                     .dismiss_action(
                         IconButton::new(("dismiss-skill-issue", index), IconName::Close)
                             .icon_size(IconSize::Small)
-                            .tooltip(Tooltip::text("Dismiss"))
+                            .tooltip(Tooltip::text("关闭"))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.skill_loading_issues.retain(|issue| *issue != target);
                                 this.dismissed_skill_loading_issues.insert(target.clone());
@@ -13829,9 +13785,9 @@ impl ThreadView {
 
         let warning_count = description_warnings.len();
         let title = if warning_count == 1 {
-            "1 Skill Loaded with a Long Description".to_string()
+            "已加载 1 个描述过长的技能".to_string()
         } else {
-            format!("{warning_count} Skills Loaded with Long Descriptions")
+            format!("已加载 {warning_count} 个描述过长的技能")
         };
 
         let rows = description_warnings
@@ -13857,7 +13813,7 @@ impl ThreadView {
                             .child(Label::new(file_label).size(LabelSize::Small)),
                     )
                     .tooltip(move |_, cx| {
-                        Tooltip::with_meta("Open Skill", None, full_path.clone(), cx)
+                        Tooltip::with_meta("打开技能", None, full_path.clone(), cx)
                     })
                     .on_click(cx.listener(move |_, _, window, cx| {
                         let abs_path = abs_path.clone();
@@ -13887,7 +13843,7 @@ impl ThreadView {
                     .gap_1()
                     .child(
                         Label::new(format!(
-                            "Ensure skill descriptions are at most {MAX_SKILL_DESCRIPTION_LEN} characters; longer ones may consume more model-context tokens."
+                            "请确保技能描述不超过 {MAX_SKILL_DESCRIPTION_LEN} 个字符；过长的描述可能会消耗更多模型上下文 token。"
                         ))
                         .size(LabelSize::Small)
                         .color(Color::Muted),
@@ -13901,7 +13857,7 @@ impl ThreadView {
             callout.dismiss_action(
                 IconButton::new("dismiss-skill-description-warnings", IconName::Close)
                     .icon_size(IconSize::Small)
-                    .tooltip(Tooltip::text("Dismiss"))
+                    .tooltip(Tooltip::text("关闭"))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.skill_loading_issues
                             .retain(|issue| !targets.contains(issue));
@@ -13919,16 +13875,16 @@ impl ThreadView {
             .border_position(self.callout_border_position())
             .icon(IconName::Warning)
             .severity(Severity::Warning)
-            .title("Review Before Sending")
+            .title("发送前请审阅")
             .description(if self.external_source_prompt_needs_review {
-                "This prompt was pre-filled by an external link. Scroll to the end and read it carefully before you submit it to the model."
+                "此提示词由外部链接预先填写。请滚动到末尾并仔细阅读，然后再提交给模型。"
             } else {
-                "This prompt was pre-filled by an external link. Read it carefully before you submit it to the model."
+                "此提示词由外部链接预先填写。请仔细阅读，然后再提交给模型。"
             })
             .dismiss_action(
                 IconButton::new("dismiss-external-source-prompt-warning", IconName::Close)
                     .icon_size(IconSize::Small)
-                    .tooltip(Tooltip::text("Dismiss Warning"))
+                    .tooltip(Tooltip::text("忽略警告"))
                     .on_click(cx.listener({
                         move |this, _, _, cx| {
                             this.show_external_source_prompt_warning = false;
@@ -13974,16 +13930,13 @@ impl ThreadView {
             Callout::new()
                 .severity(Severity::Warning)
                 .icon(IconName::Warning)
-                .title("This agent doesn't currently support multi-root workspaces")
-                .description(format!(
-                    "It currently only operates by default on \"{}\".",
-                    active_dir
-                ))
+                .title("此智能体目前不支持多根目录工作区")
+                .description(format!("默认情况下，它目前仅在“{}”中运行。", active_dir))
                 .border_position(self.callout_border_position())
                 .dismiss_action(
                     IconButton::new("dismiss-multi-root-callout", IconName::Close)
                         .icon_size(IconSize::Small)
-                        .tooltip(Tooltip::text("Dismiss"))
+                        .tooltip(Tooltip::text("关闭"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.multi_root_callout_dismissed = true;
                             cx.notify();
@@ -13996,14 +13949,14 @@ impl ThreadView {
         let server_view = self.server_view.clone();
         let has_version = !version.is_empty();
         let title = if has_version {
-            "New Version Available"
+            "有新版本可用"
         } else {
-            "Agent Update Available"
+            "智能体有可用更新"
         };
         let button_label = if has_version {
-            format!("Update to v{}", version)
+            format!("更新到 v{}", version)
         } else {
-            "Reconnect".to_string()
+            "重新连接".to_string()
         };
 
         v_flex().w_full().justify_end().child(
@@ -14062,16 +14015,14 @@ impl ThreadView {
             acp_thread::TokenUsageRatio::Warning => (
                 Severity::Warning,
                 IconName::Warning,
-                "Thread reaching the token limit soon",
+                "会话即将达到 token 上限",
             ),
-            acp_thread::TokenUsageRatio::Exceeded => (
-                Severity::Error,
-                IconName::XCircle,
-                "Thread reached the token limit",
-            ),
+            acp_thread::TokenUsageRatio::Exceeded => {
+                (Severity::Error, IconName::XCircle, "会话已达到 token 上限")
+            }
         };
 
-        let description = "To continue, run /compact or start a new thread and @-mention this one";
+        let description = "要继续，请运行 /compact，或新建会话并 @ 提及此会话";
 
         Some(
             Callout::new()
@@ -14082,7 +14033,7 @@ impl ThreadView {
                 .description(description)
                 .actions_slot(
                     h_flex().gap_0p5().child(
-                        Button::new("start-new-thread", "Start New Thread")
+                        Button::new("start-new-thread", "开始新会话")
                             .label_size(LabelSize::Small)
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let session_id = this.thread.read(cx).session_id().clone();
@@ -14121,19 +14072,19 @@ impl ThreadView {
             .severity(Severity::Warning)
             .icon(IconName::Warning)
             .title(format!(
-                "Note: {} cannot be offered with Zero Data Retention.",
+                "注意：{} 无法提供“零数据保留”。",
                 self.current_model_name(cx)
             ))
             .description_slot(
                 h_flex()
                     .gap_1()
                     .child(
-                        Label::new("Anthropic will retain inference logs.")
+                        Label::new("Anthropic 将保留推理日志。")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     )
                     .child(
-                        Button::new("data-retention-learn-more", "Learn More")
+                        Button::new("data-retention-learn-more", "了解更多")
                             .label_size(LabelSize::Small)
                             .on_click(|_, _, cx| {
                                 cx.open_url(DATA_RETENTION_LEARN_MORE_URL);
@@ -14147,7 +14098,7 @@ impl ThreadView {
                         this.child(
                             Button::new(
                                 "switch-data-retention-fallback",
-                                format!("Switch to {}", fallback.name().0),
+                                format!("切换到 {}", fallback.name().0),
                             )
                             .label_size(LabelSize::Small)
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -14156,7 +14107,7 @@ impl ThreadView {
                         )
                     })
                     .child(
-                        Button::new("accept-data-retention", "Accept")
+                        Button::new("accept-data-retention", "接受")
                             .label_size(LabelSize::Small)
                             .style(ButtonStyle::Tinted(TintColor::Warning))
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -14415,10 +14366,8 @@ impl Render for ThreadView {
                         .border_position(CalloutBorderPosition::Bottom)
                         .severity(Severity::Info)
                         .icon(IconName::Info)
-                        .title("Previous Messages Unavailable")
-                        .description(
-                            "You can continue this session, but the agent can’t show earlier messages.",
-                        ),
+                        .title("较早的消息不可用")
+                        .description("你可以继续此会话，但智能体无法显示较早的消息。"),
                 )
             })
             .map(|this| {

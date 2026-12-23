@@ -55,8 +55,8 @@ pub(crate) fn render_mcp_servers_page(
                 .px_8()
                 .gap_2()
                 .child(
-                    v_flex().child(Label::new("Configured Servers")).child(
-                        Label::new("Manage servers connected directly or via extensions.")
+                    v_flex().child(Label::new("已配置的服务器")).child(
+                        Label::new("管理直接连接或通过扩展连接的服务器。")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     ),
@@ -74,8 +74,8 @@ fn render_context_server_timeout(
     cx: &mut Context<SettingsWindow>,
 ) -> AnyElement {
     let item = SettingsPageItem::SettingItem(SettingItem {
-        title: "MCP Server Timeout",
-        description: "Default timeout in seconds for MCP server tool calls.",
+        title: "MCP 服务器超时",
+        description: "MCP 服务器工具调用的默认超时时间（秒）。",
         field: Box::new(SettingField {
             organization_override: None,
             json_path: Some("context_server_timeout"),
@@ -108,7 +108,7 @@ fn render_empty_state(cx: &App) -> AnyElement {
         .border_color(cx.theme().colors().border.opacity(0.6))
         .rounded_sm()
         .child(
-            Label::new("No MCP servers added yet. Click \"Add Server\" to get started.")
+            Label::new("尚未添加 MCP 服务器。点击“添加服务器”开始使用。")
                 .color(Color::Muted)
                 .size(LabelSize::Small),
         )
@@ -124,7 +124,7 @@ fn render_no_project_state(cx: &App) -> AnyElement {
         .border_color(cx.theme().colors().border.opacity(0.6))
         .rounded_sm()
         .child(
-            Label::new("No active project found. Open a workspace to manage MCP servers.")
+            Label::new("未找到活动项目。请打开工作区以管理 MCP 服务器。")
                 .color(Color::Muted)
                 .size(LabelSize::Small),
         )
@@ -197,9 +197,9 @@ fn render_context_server(
 
     let tool_label = if is_running && tool_count > 0 {
         Some(if tool_count == 1 {
-            SharedString::from("1 tool")
+            SharedString::from("1 个工具")
         } else {
-            SharedString::from(format!("{} tools", tool_count))
+            SharedString::from(format!("{} 个工具", tool_count))
         })
     } else {
         None
@@ -281,7 +281,7 @@ fn render_configure_button(
     )
     .icon_size(IconSize::Small)
     .tab_index(0isize)
-    .tooltip(Tooltip::text("Configure MCP Server"))
+    .tooltip(Tooltip::text("配置 MCP 服务器"))
     .on_click(move |_event, window, cx| {
         let transport = match &server_settings {
             Some(ContextServerSettings::Http { .. }) => McpTransport::Http,
@@ -310,7 +310,7 @@ fn render_uninstall_button(
     )
     .icon_size(IconSize::Small)
     .tab_index(0isize)
-    .tooltip(Tooltip::text("Uninstall MCP Server"))
+    .tooltip(Tooltip::text("卸载 MCP 服务器"))
     .on_click(move |_event, _window, cx| {
         uninstall_server(&context_server_id, provided_by_extension, cx);
     })
@@ -408,7 +408,7 @@ fn render_status_details(
                     )
                     .when(should_show_logout, |this| {
                         this.child(
-                            Button::new("error-logout", "Log Out")
+                            Button::new("error-logout", "退出登录")
                                 .style(ButtonStyle::Outlined)
                                 .label_size(LabelSize::Small)
                                 .on_click({
@@ -441,13 +441,13 @@ fn render_status_details(
                                     .color(Color::Muted),
                             )
                             .child(
-                                Label::new("Authenticate to connect this server")
+                                Label::new("进行身份验证以连接此服务器")
                                     .color(Color::Muted)
                                     .size(LabelSize::Small),
                             ),
                     )
                     .child(
-                        Button::new("authenticate-server", "Authenticate")
+                        Button::new("authenticate-server", "身份验证")
                             .style(ButtonStyle::Outlined)
                             .label_size(LabelSize::Small)
                             .on_click({
@@ -474,7 +474,7 @@ fn render_status_details(
                                 .color(Color::Muted),
                         )
                         .child(
-                            Label::new("A client secret is required to connect this server")
+                            Label::new("连接此服务器需要客户端密钥")
                                 .color(Color::Muted)
                                 .size(LabelSize::Small),
                         ),
@@ -489,7 +489,7 @@ fn render_status_details(
                 .gap_2()
                 .child(div().size_3().flex_shrink_0())
                 .child(
-                    Label::new("Authenticating…")
+                    Label::new("正在验证…")
                         .color(Color::Muted)
                         .size(LabelSize::Small),
                 )
@@ -504,7 +504,7 @@ fn render_status_details(
                     .w_full()
                     .justify_end()
                     .child(
-                        Button::new("running-logout", "Log Out")
+                        Button::new("running-logout", "退出登录")
                             .style(ButtonStyle::Outlined)
                             .label_size(LabelSize::Small)
                             .on_click(move |_event, _window, cx| {
@@ -544,7 +544,7 @@ pub(crate) fn render_add_server_popover(
 
     let popover = PopoverMenu::new("add-mcp-server-popover")
         .trigger(
-            Button::new("add-mcp-server", "Add Server")
+            Button::new("add-mcp-server", "添加服务器")
                 .style(ButtonStyle::Outlined)
                 .track_focus(&focus_handle)
                 .start_icon(
@@ -559,7 +559,7 @@ pub(crate) fn render_add_server_popover(
             move |window, cx| {
                 let settings_window = settings_window.clone();
                 Some(ContextMenu::build(window, cx, move |menu, _window, _cx| {
-                    menu.entry("Add Local Server", None, {
+                    menu.entry("添加本地服务器", None, {
                         let settings_window = settings_window.clone();
                         move |window, cx| {
                             settings_window
@@ -575,7 +575,7 @@ pub(crate) fn render_add_server_popover(
                                 .log_err();
                         }
                     })
-                    .entry("Add Remote Server", None, {
+                    .entry("添加远程服务器", None, {
                         let settings_window = settings_window.clone();
                         move |window, cx| {
                             settings_window
@@ -592,7 +592,7 @@ pub(crate) fn render_add_server_popover(
                         }
                     })
                     .separator()
-                    .entry("Install from Extensions", None, {
+                    .entry("从扩展安装", None, {
                         move |_window, cx| {
                             if let Some(original_window) = original_window.as_ref() {
                                 cx.activate(true);
@@ -804,7 +804,7 @@ impl McpServerForm {
             ),
             timeout: new_input("60", timeout_initial.as_deref(), window, cx),
             oauth_client_id: new_input(
-                "Optional OAuth client ID",
+                "可选的 OAuth 客户端 ID",
                 oauth_initial.as_deref(),
                 window,
                 cx,
@@ -850,8 +850,8 @@ fn new_kv_row(
     cx: &mut Context<SettingsWindow>,
 ) -> KeyValueRow {
     KeyValueRow {
-        key: new_input("Key", key, window, cx),
-        value: new_input("Value", value, window, cx),
+        key: new_input("键", key, window, cx),
+        value: new_input("值", value, window, cx),
     }
 }
 
@@ -867,17 +867,17 @@ pub(crate) fn open_mcp_server_form(
     settings_window.mcp_server_form = Some(McpServerForm::new(transport, existing, window, cx));
 
     let title = if is_edit {
-        "Configure MCP Server"
+        "配置 MCP 服务器"
     } else {
         match transport {
-            McpTransport::Stdio => "Add Local MCP Server",
-            McpTransport::Http => "Add Remote MCP Server",
+            McpTransport::Stdio => "添加本地 MCP 服务器",
+            McpTransport::Http => "添加远程 MCP 服务器",
         }
     };
 
     settings_window.push_dynamic_sub_page(
         title,
-        "Agent Configuration",
+        "智能体配置",
         Some("context_servers"),
         false,
         render_mcp_server_form_page,
@@ -903,8 +903,8 @@ fn render_mcp_server_form_page(
         .gap_4()
         .child(render_form_field(
             settings_window,
-            "Server Name",
-            "Required. A unique name used to identify this MCP server.",
+            "服务器名称",
+            "必填。用于标识此 MCP 服务器的唯一名称。",
             &form.name,
             cx,
         ))
@@ -912,30 +912,30 @@ fn render_mcp_server_form_page(
             McpTransport::Stdio => this
                 .child(render_form_field(
                     settings_window,
-                    "Command",
-                    "Required. Path to the executable that launches the server.",
+                    "命令",
+                    "必填。启动服务器的可执行文件路径。",
                     &form.command,
                     cx,
                 ))
                 .child(render_form_field(
                     settings_window,
-                    "Arguments",
-                    "Space-separated arguments passed to the command.",
+                    "参数",
+                    "传递给命令的参数，以空格分隔。",
                     &form.args,
                     cx,
                 ))
                 .child(render_kv_section(
                     settings_window,
-                    "Environment Variables",
-                    "Environment variables provided to the server process.",
+                    "环境变量",
+                    "提供给服务器进程的环境变量。",
                     &form.env,
                     McpKvKind::Env,
                     cx,
                 ))
                 .child(render_form_field(
                     settings_window,
-                    "Timeout (seconds)",
-                    "How long to wait for the server to respond before timing out.",
+                    "超时（秒）",
+                    "等待服务器响应的超时时间。",
                     &form.timeout,
                     cx,
                 )),
@@ -943,13 +943,13 @@ fn render_mcp_server_form_page(
                 .child(render_form_field(
                     settings_window,
                     "URL",
-                    "Required. The base URL of the remote MCP server.",
+                    "必填。远程 MCP 服务器的基础 URL。",
                     &form.url,
                     cx,
                 ))
                 .child(render_kv_section(
                     settings_window,
-                    "Headers",
+                    "请求头",
                     "HTTP headers sent with each request to the server.",
                     &form.headers,
                     McpKvKind::Header,
@@ -957,15 +957,15 @@ fn render_mcp_server_form_page(
                 ))
                 .child(render_form_field(
                     settings_window,
-                    "Timeout (seconds)",
-                    "How long to wait for the server to respond before timing out.",
+                    "超时（秒）",
+                    "等待服务器响应的超时时间。",
                     &form.timeout,
                     cx,
                 ))
                 .child(render_form_field(
                     settings_window,
-                    "OAuth Client ID",
-                    "Optional OAuth client ID used to authenticate with the server.",
+                    "OAuth 客户端 ID",
+                    "用于向服务器进行身份验证的可选 OAuth 客户端 ID。",
                     &form.oauth_client_id,
                     cx,
                 )),
@@ -1050,7 +1050,7 @@ fn render_kv_section(
                             IconButton::new((kind.remove_id(), ix), IconName::Close)
                                 .icon_size(IconSize::Small)
                                 .icon_color(Color::Muted)
-                                .tooltip(Tooltip::text("Remove"))
+                                .tooltip(Tooltip::text("移除"))
                                 .on_click(cx.listener(move |this, _, _window, cx| {
                                     if let Some(form) = this.mcp_server_form.as_mut() {
                                         let rows = kind.rows_mut(form);
@@ -1065,7 +1065,7 @@ fn render_kv_section(
                 .child(input_box(&row.value, cx))
         }))
         .child(
-            Button::new(kind.add_id(), "Add")
+            Button::new(kind.add_id(), "添加")
                 .style(ButtonStyle::Outlined)
                 .label_size(LabelSize::Small)
                 .start_icon(
@@ -1117,7 +1117,7 @@ fn render_form_actions(cx: &mut Context<SettingsWindow>) -> impl IntoElement {
         .justify_end()
         .pt_2()
         .child(
-            Button::new("mcp-form-cancel", "Cancel")
+            Button::new("mcp-form-cancel", "取消")
                 .style(ButtonStyle::Subtle)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.mcp_server_form = None;
@@ -1125,7 +1125,7 @@ fn render_form_actions(cx: &mut Context<SettingsWindow>) -> impl IntoElement {
                 })),
         )
         .child(
-            Button::new("mcp-form-save", "Save")
+            Button::new("mcp-form-save", "保存")
                 .style(ButtonStyle::Filled)
                 .on_click(cx.listener(|this, _, window, cx| {
                     save_mcp_server_form(this, window, cx);
@@ -1315,7 +1315,7 @@ fn build_settings_from_values(
 fn settings_validation_error(settings: Option<&ContextServerSettings>) -> Option<SharedString> {
     match settings? {
         ContextServerSettings::Http { url, .. } if url::Url::parse(url).is_err() => {
-            Some("Invalid URL in settings.".into())
+            Some("设置中的 URL 无效。".into())
         }
         _ => None,
     }

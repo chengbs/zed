@@ -51,7 +51,7 @@ impl CopyButton {
             icon_size: IconSize::Small,
             theme: None,
             disabled: false,
-            tooltip_label: "Copy".into(),
+            tooltip_label: "复制".into(),
             visible_on_hover: None,
             custom_on_click: None,
         }

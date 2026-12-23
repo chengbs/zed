@@ -62,7 +62,7 @@ pub(crate) struct RegistryPage {
 impl RenderOnce for RegistryPage {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let learn_more_url = self.learn_more_url;
-        let learn_more = Button::new("learn-more", "Learn More")
+        let learn_more = Button::new("learn-more", "了解更多")
             .style(ButtonStyle::Outlined)
             .size(ButtonSize::Medium)
             .end_icon(
@@ -159,7 +159,7 @@ pub(crate) fn empty_state(
     )
     .child(text.child(Label::new(error).size(LabelSize::Small).color(Color::Muted)))
     .child(
-        Button::new("retry-agent-registry", "Retry")
+        Button::new("retry-agent-registry", "重试")
             .style(ButtonStyle::Outlined)
             .size(ButtonSize::Compact)
             .on_click(on_retry),
@@ -176,18 +176,18 @@ pub(crate) enum RegistryAction {
 impl RegistryAction {
     pub fn button(self, id: impl Into<ElementId>) -> Button {
         match self {
-            Self::Install => Button::new(id, "Install")
+            Self::Install => Button::new(id, "安装")
                 .style(ButtonStyle::Tinted(TintColor::Accent))
                 .start_icon(
                     Icon::new(IconName::Download)
                         .size(IconSize::Small)
                         .color(Color::Muted),
                 ),
-            Self::Remove => Button::new(id, "Remove").style(ButtonStyle::OutlinedGhost),
-            Self::Installed => Button::new(id, "Installed")
+            Self::Remove => Button::new(id, "移除").style(ButtonStyle::OutlinedGhost),
+            Self::Installed => Button::new(id, "已安装")
                 .style(ButtonStyle::OutlinedGhost)
                 .disabled(true),
-            Self::Unavailable => Button::new(id, "Unavailable")
+            Self::Unavailable => Button::new(id, "不可用")
                 .style(ButtonStyle::OutlinedGhost)
                 .disabled(true),
         }
@@ -223,7 +223,7 @@ impl RenderOnce for RegistryCard {
         let links = h_flex()
             .gap_1()
             .child(
-                Label::new(format!("ID: {}", self.id))
+                Label::new(format!("ID：{}", self.id))
                     .size(LabelSize::Small)
                     .color(Color::Muted)
                     .truncate(),

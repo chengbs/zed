@@ -98,7 +98,7 @@ pub fn install_ipykernel_and_assign(
             workspace.show_toast(
                 workspace::Toast::new(
                     notification_id.clone(),
-                    format!("Installing ipykernel in {}...", env_name),
+                    format!("正在 {} 中安装 ipykernel...", env_name),
                 ),
                 cx,
             );
@@ -153,7 +153,7 @@ pub fn install_ipykernel_and_assign(
                             workspace.show_toast(
                                 workspace::Toast::new(
                                     notification_id.clone(),
-                                    format!("ipykernel installed in {}", env_name),
+                                    format!("已在 {} 中安装 ipykernel", env_name),
                                 )
                                 .autohide(),
                                 cx,
@@ -186,10 +186,7 @@ pub fn install_ipykernel_and_assign(
                             workspace.show_toast(
                                 workspace::Toast::new(
                                     notification_id.clone(),
-                                    format!(
-                                        "Failed to install ipykernel in {}: {}",
-                                        env_name, error
-                                    ),
+                                    format!("在 {} 中安装 ipykernel 失败：{}", env_name, error),
                                 ),
                                 cx,
                             );

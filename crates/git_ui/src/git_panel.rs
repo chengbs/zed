@@ -223,9 +223,9 @@ enum StashKind {
 impl StashKind {
     fn title(self) -> &'static str {
         match self {
-            StashKind::All => "Stash All",
-            StashKind::Tracked => "Stash Tracked",
-            StashKind::Staged => "Stash Staged",
+            StashKind::All => "全部贮藏",
+            StashKind::Tracked => "贮藏已跟踪文件",
+            StashKind::Staged => "贮藏已暂存文件",
         }
     }
 
@@ -255,7 +255,7 @@ impl StashMessageModal {
     ) -> Self {
         let editor = cx.new(|cx| {
             let mut editor = Editor::single_line(window, cx);
-            editor.set_placeholder_text("Optionally provide a stash message", window, cx);
+            editor.set_placeholder_text("可选择填写贮藏信息", window, cx);
             editor
         });
         Self {
@@ -333,7 +333,7 @@ impl Render for DraggedGitEntryView {
                     .bg(cx.theme().colors().background)
                     .map(|this| {
                         if self.entry_count > 1 {
-                            this.child(Label::new(format!("{} entries", self.entry_count)))
+                            this.child(Label::new(format!("{} 个条目", self.entry_count)))
                         } else {
                             this.when_some(self.icon.clone(), |this, icon| {
                                 this.child(Icon::from_path(icon))
@@ -363,17 +363,21 @@ fn git_panel_context_menu(
         context_menu
             .parent_key_context(GitPanel::list_key_context(GitPanelTab::Changes, cx))
             .context(focus_handle.clone())
-            .action_disabled_when(!has_unstaged_changes, "Stage All", StageAll.boxed_clone())
-            .action_disabled_when(!has_staged_changes, "Unstage All", UnstageAll.boxed_clone())
+            .action_disabled_when(!has_unstaged_changes, "全部暂存", StageAll.boxed_clone())
+            .action_disabled_when(
+                !has_staged_changes,
+                "全部取消暂存",
+                UnstageAll.boxed_clone(),
+            )
             .action_disabled_when(
                 !has_staged_tracked_changes,
-                "Restore All Changes",
+                "还原所有更改",
                 RestoreTrackedFiles.boxed_clone(),
             )
             .separator()
             .action_disabled_when(
                 !(has_new_changes || has_tracked_changes),
-                "Stash All",
+                "全部贮藏",
                 StashAll.boxed_clone(),
             )
             // Offer the stash variant that matches how the list is currently grouped,
@@ -381,34 +385,34 @@ fn git_panel_context_menu(
             .when(group_by == GitPanelGroupBy::Status, |context_menu| {
                 context_menu.action_disabled_when(
                     !has_tracked_changes,
-                    "Stash Tracked",
+                    "贮藏已跟踪文件",
                     StashTracked.boxed_clone(),
                 )
             })
             .when(group_by == GitPanelGroupBy::Staging, |context_menu| {
                 context_menu.action_disabled_when(
                     !has_staged_changes,
-                    "Stash Staged",
+                    "贮藏已暂存文件",
                     StashStaged.boxed_clone(),
                 )
             })
-            .action_disabled_when(!has_stash_items, "Stash Pop", StashPop.boxed_clone())
-            .action("View Stash", zed_actions::git::ViewStash.boxed_clone())
+            .action_disabled_when(!has_stash_items, "弹出贮藏", StashPop.boxed_clone())
+            .action("查看贮藏", zed_actions::git::ViewStash.boxed_clone())
             .when(include_copy_paths, |context_menu| {
                 context_menu
                     .separator()
-                    .action("Copy Path", CopyPath.boxed_clone())
-                    .action("Copy Relative Path", CopyRelativePath.boxed_clone())
+                    .action("复制路径", CopyPath.boxed_clone())
+                    .action("复制相对路径", CopyRelativePath.boxed_clone())
             })
             .separator()
             .action_disabled_when(
                 !has_staged_tracked_changes,
-                "Discard Tracked Changes",
+                "丢弃已跟踪的更改",
                 RestoreTrackedFiles.boxed_clone(),
             )
             .action_disabled_when(
                 !has_untracked_files,
-                "Trash Untracked Files",
+                "将未跟踪文件移到废纸篓",
                 TrashUntrackedFiles.boxed_clone(),
             )
     })
@@ -432,10 +436,10 @@ fn git_panel_view_options_menu(
         context_menu
             .parent_key_context(GitPanel::list_key_context(GitPanelTab::Changes, cx))
             .context(focus_handle.clone())
-            .header("View")
+            .header("视图")
             .item({
                 let view_options_menu_state = view_options_menu_state.clone();
-                ContextMenuEntry::new("List")
+                ContextMenuEntry::new("列表")
                     .toggle(IconPosition::End, !state.tree_view)
                     .handler(move |window, cx| {
                         if state.tree_view {
@@ -449,7 +453,7 @@ fn git_panel_view_options_menu(
             })
             .item({
                 let view_options_menu_state = view_options_menu_state.clone();
-                ContextMenuEntry::new("Tree")
+                ContextMenuEntry::new("树形")
                     .toggle(IconPosition::End, state.tree_view)
                     .handler(move |window, cx| {
                         if !state.tree_view {
@@ -463,10 +467,10 @@ fn git_panel_view_options_menu(
             })
             .when(!state.tree_view, |this| {
                 this.separator()
-                    .header("Sort By")
+                    .header("排序方式")
                     .item({
                         let view_options_menu_state = view_options_menu_state.clone();
-                        ContextMenuEntry::new("Path")
+                        ContextMenuEntry::new("路径")
                             .toggle(IconPosition::End, state.sort_by == GitPanelSortBy::Path)
                             .handler(move |window, cx| {
                                 if !state.tree_view {
@@ -480,7 +484,7 @@ fn git_panel_view_options_menu(
                     })
                     .item({
                         let view_options_menu_state = view_options_menu_state.clone();
-                        ContextMenuEntry::new("Name")
+                        ContextMenuEntry::new("名称")
                             .toggle(IconPosition::End, state.sort_by == GitPanelSortBy::Name)
                             .handler(move |window, cx| {
                                 if !state.tree_view {
@@ -495,10 +499,10 @@ fn git_panel_view_options_menu(
             })
             .when(show_group_by, |this| {
                 this.separator()
-                    .header("Group By")
+                    .header("分组方式")
                     .item({
                         let view_options_menu_state = view_options_menu_state.clone();
-                        ContextMenuEntry::new("None")
+                        ContextMenuEntry::new("无")
                             .toggle(IconPosition::End, state.group_by == GitPanelGroupBy::None)
                             .handler(move |window, cx| {
                                 if state.group_by != GitPanelGroupBy::None {
@@ -512,7 +516,7 @@ fn git_panel_view_options_menu(
                     })
                     .item({
                         let view_options_menu_state = view_options_menu_state.clone();
-                        ContextMenuEntry::new("Tracked & Untracked")
+                        ContextMenuEntry::new("已跟踪与未跟踪")
                             .toggle(IconPosition::End, state.group_by == GitPanelGroupBy::Status)
                             .handler(move |window, cx| {
                                 if state.group_by != GitPanelGroupBy::Status {
@@ -526,7 +530,7 @@ fn git_panel_view_options_menu(
                     })
                     .item({
                         let view_options_menu_state = view_options_menu_state.clone();
-                        ContextMenuEntry::new("Staged & Unstaged")
+                        ContextMenuEntry::new("已暂存与未暂存")
                             .toggle(
                                 IconPosition::End,
                                 state.group_by == GitPanelGroupBy::Staging,
@@ -781,9 +785,9 @@ impl StageIntent {
 
     fn label(self, stage_status: impl FnOnce() -> StageStatus) -> &'static str {
         if self.resolve_with(stage_status) {
-            "Stage"
+            "暂存"
         } else {
-            "Unstage"
+            "取消暂存"
         }
     }
 }
@@ -822,12 +826,12 @@ impl GitHeaderEntry {
     }
     pub fn title(&self) -> &'static str {
         match self.header {
-            Section::Conflict => "Conflicts",
-            Section::Tracked => "Tracked",
-            Section::New => "Untracked",
-            Section::Staged => "Staged",
-            Section::Unstaged => "Unstaged",
-            Section::Branch => "Branch Changes",
+            Section::Conflict => "冲突",
+            Section::Tracked => "已跟踪",
+            Section::New => "未跟踪",
+            Section::Staged => "已暂存",
+            Section::Unstaged => "未暂存",
+            Section::Branch => "分支更改",
         }
     }
 }
@@ -1249,23 +1253,35 @@ impl EntryMenuTitles {
     fn new(file_count: usize) -> Self {
         let plural = file_count > 1;
         Self {
-            copy_path: if plural { "Copy Paths" } else { "Copy Path" },
+            copy_path: if plural {
+                "复制路径"
+            } else {
+                "复制路径"
+            },
             copy_relative_path: if plural {
-                "Copy Relative Paths"
+                "复制相对路径"
             } else {
-                "Copy Relative Path"
+                "复制相对路径"
             },
-            open_diff: if plural { "Open Diffs" } else { "Open Diff" },
+            open_diff: if plural {
+                "打开差异"
+            } else {
+                "打开差异"
+            },
             open_file_diff: if plural {
-                "Open File Diffs"
+                "打开文件差异"
             } else {
-                "Open File Diff"
+                "打开文件差异"
             },
-            view_file: if plural { "View Files" } else { "View File" },
-            view_file_history: if plural {
-                "View File Histories"
+            view_file: if plural {
+                "查看文件"
             } else {
-                "View File History"
+                "查看文件"
+            },
+            view_file_history: if plural {
+                "查看文件历史"
+            } else {
+                "查看文件历史"
             },
         }
     }
@@ -1467,7 +1483,7 @@ pub(crate) fn commit_message_editor(
     commit_editor.set_use_modal_editing(true);
     commit_editor.set_show_wrap_guides(false, cx);
     commit_editor.set_show_indent_guides(false, cx);
-    let placeholder = placeholder.unwrap_or("Enter commit message".into());
+    let placeholder = placeholder.unwrap_or("输入提交信息".into());
     commit_editor.set_placeholder_text(&placeholder, window, cx);
     commit_editor.set_custom_context_menu(|editor, _point, window, cx| {
         let has_selection = editor.has_non_empty_selection(&editor.display_snapshot(cx));
@@ -1475,9 +1491,9 @@ pub(crate) fn commit_message_editor(
 
         Some(ContextMenu::build(window, cx, |menu, _, _| {
             menu.context(focus_handle)
-                .action_disabled_when(!has_selection, "Cut", Box::new(editor::actions::Cut))
-                .action_disabled_when(!has_selection, "Copy", Box::new(editor::actions::Copy))
-                .action("Paste", Box::new(editor::actions::Paste))
+                .action_disabled_when(!has_selection, "剪切", Box::new(editor::actions::Cut))
+                .action_disabled_when(!has_selection, "复制", Box::new(editor::actions::Copy))
+                .action("粘贴", Box::new(editor::actions::Paste))
         }))
     });
     commit_editor
@@ -3440,16 +3456,13 @@ impl GitPanel {
                     .or_else(|| untracked.first().map(|entry| (entry, true)))?;
 
                 let (message, confirm_text) = if entry.status.is_deleted() {
-                    (
-                        "Are you sure you want to restore ".to_string(),
-                        "Restore File",
-                    )
+                    ("确定要还原 ".to_string(), "还原文件")
                 } else if is_trashed {
-                    ("Trash ".to_string(), "Trash")
+                    ("移到废纸篓：".to_string(), "移到废纸篓")
                 } else {
                     (
                         format!("Are you sure you want to discard {changes} to "),
-                        "Discard Changes",
+                        "丢弃更改",
                     )
                 };
 
@@ -3466,7 +3479,10 @@ impl GitPanel {
                         )
                     ),
                     None,
-                    &[confirm_text, "Cancel"],
+                    &[
+                        gpui::PromptButton::new(confirm_text),
+                        gpui::PromptButton::cancel("取消"),
+                    ],
                     cx,
                 ))
             } else {
@@ -3474,14 +3490,17 @@ impl GitPanel {
                     (0, 0) => return Some(()),
                     (tracked_count, 0) => (
                         format!("Discard {changes} to {tracked_count} files?"),
-                        "Discard",
+                        "丢弃",
                     ),
-                    (0, untracked_count) => (format!("Trash {untracked_count} files?"), "Trash"),
+                    (0, untracked_count) => (
+                        format!("将 {untracked_count} 个文件移到废纸篓？"),
+                        "移到废纸篓",
+                    ),
                     (tracked_count, untracked_count) => (
                         format!(
                             "Discard {changes} to {tracked_count} files and trash {untracked_count} files?"
                         ),
-                        "Discard and Trash",
+                        "丢弃并移到废纸篓",
                     ),
                 };
 
@@ -3489,7 +3508,10 @@ impl GitPanel {
                     PromptLevel::Warning,
                     &message,
                     None,
-                    &[confirm_text, "Cancel"],
+                    &[
+                        gpui::PromptButton::new(confirm_text),
+                        gpui::PromptButton::cancel("取消"),
+                    ],
                     cx,
                 ))
             };
@@ -3537,12 +3559,9 @@ impl GitPanel {
 
                 Ok(())
             })
-            .detach_and_prompt_err(
-                "Failed to revert changes",
-                window,
-                cx,
-                |e, _, _| Some(format!("{e}")),
-            );
+            .detach_and_prompt_err("还原更改失败", window, cx, |e, _, _| {
+                Some(format!("{e}"))
+            });
 
             Some(())
         });
@@ -3674,12 +3693,7 @@ impl GitPanel {
             RestoreTrackedFiles,
             Cancel,
         }
-        let prompt = prompt(
-            "Discard changes to these files?",
-            Some(&details),
-            window,
-            cx,
-        );
+        let prompt = prompt("要丢弃对这些文件的更改吗？", Some(&details), window, cx);
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(RestoreCancel::RestoreTrackedFiles) = prompt.await {
                 this.update_in(cx, |this, window, cx| {
@@ -3738,7 +3752,7 @@ impl GitPanel {
             details.push_str(&format!("\nand {} more…", to_delete.len() - 5))
         }
 
-        let prompt = prompt("Trash these files?", Some(&details), window, cx);
+        let prompt = prompt("要将这些文件移到废纸篓吗？", Some(&details), window, cx);
         cx.spawn_in(window, async move |_, cx| {
             match prompt.await? {
                 TrashCancel::Trash => {}
@@ -3769,7 +3783,7 @@ impl GitPanel {
             }
             Ok(())
         })
-        .detach_and_prompt_err("Failed to trash files", window, cx, |e, _, _| {
+        .detach_and_prompt_err("将文件移到废纸篓失败", window, cx, |e, _, _| {
             Some(format!("{e}"))
         });
     }
@@ -4414,7 +4428,13 @@ impl GitPanel {
             return;
         };
         let error_spawn = |message, window: &mut Window, cx: &mut App| {
-            let prompt = window.prompt(PromptLevel::Warning, message, None, &["OK"], cx);
+            let prompt = window.prompt(
+                PromptLevel::Warning,
+                message,
+                None,
+                &[gpui::PromptButton::ok("确定")],
+                cx,
+            );
             cx.spawn(async move |_| {
                 prompt.await.ok();
             })
@@ -4422,11 +4442,7 @@ impl GitPanel {
         };
 
         if self.has_unstaged_conflicts() {
-            error_spawn(
-                "There are still conflicts. You must stage these before committing",
-                window,
-                cx,
-            );
+            error_spawn("仍存在冲突。提交前必须先暂存它们", window, cx);
             return;
         }
 
@@ -4460,7 +4476,7 @@ impl GitPanel {
                 .collect::<Vec<_>>();
 
             if changed_files.is_empty() && !options.amend {
-                error_spawn("No changes to commit", window, cx);
+                error_spawn("没有可提交的更改", window, cx);
                 return;
             }
 
@@ -4568,12 +4584,9 @@ impl GitPanel {
                     Uncommit,
                     Cancel,
                 }
-                let detail = format!(
-                    "This commit was already pushed to {}.",
-                    pushed_to.into_iter().join(", ")
-                );
+                let detail = format!("此提交已推送到 {}。", pushed_to.into_iter().join(", "));
                 let result = cx
-                    .update(|window, cx| prompt("Are you sure?", Some(&detail), window, cx))?
+                    .update(|window, cx| prompt("确定吗？", Some(&detail), window, cx))?
                     .await?;
 
                 match result {
@@ -4841,8 +4854,7 @@ impl GitPanel {
             Err(error) => {
                 if let Some(workspace) = self.workspace.upgrade() {
                     workspace.update(cx, |workspace, cx| {
-                        workspace
-                            .show_error(format!("Failed to generate commit message: {error}"), cx);
+                        workspace.show_error(format!("生成提交信息失败：{error}"), cx);
                     });
                 }
                 return;
@@ -5063,7 +5075,7 @@ impl GitPanel {
             let selection = cx
                 .update(|window, cx| {
                     picker_prompt::prompt(
-                        "Pick which remote to fetch",
+                        "选择要抓取的远程仓库",
                         remotes.iter().map(|r| r.name()).collect(),
                         workspace,
                         window,
@@ -5163,9 +5175,9 @@ impl GitPanel {
         } else if worktrees.is_empty() {
             let result = window.prompt(
                 PromptLevel::Warning,
-                "Unable to initialize a git repository",
-                Some("Open a directory first"),
-                &["OK"],
+                "无法初始化 git 仓库",
+                Some("请先打开一个目录"),
+                &[gpui::PromptButton::ok("确定")],
                 cx,
             );
             cx.background_executor()
@@ -5191,7 +5203,7 @@ impl GitPanel {
                 })
                 .collect_vec();
             let prompt = picker_prompt::prompt(
-                "Where would you like to initialize this git repository?",
+                "要在哪里初始化此 git 仓库？",
                 worktree_directories,
                 self.workspace.clone(),
                 window,
@@ -5582,7 +5594,7 @@ impl GitPanel {
             let selection = cx
                 .update(|window, cx| {
                     picker_prompt::prompt(
-                        "Pick which remote to push to",
+                        "选择要推送到的远程仓库",
                         current_remotes.clone(),
                         workspace,
                         window,
@@ -6498,7 +6510,7 @@ impl GitPanel {
         self.select_last_entry_if_out_of_bounds(window, cx);
 
         let suggested_commit_message = self.suggest_commit_message(cx);
-        let placeholder_text = suggested_commit_message.unwrap_or("Enter commit message".into());
+        let placeholder_text = suggested_commit_message.unwrap_or("输入提交信息".into());
 
         self.commit_editor.update(cx, |editor, cx| {
             editor.set_placeholder_text(&placeholder_text, window, cx)
@@ -6705,7 +6717,7 @@ impl GitPanel {
                         workspace.show_toast(
                             workspace::Toast::new(
                                 NotificationId::unique::<GitJobQueueToast>(),
-                                "No active repository",
+                                "没有活动仓库",
                             )
                             .autohide(),
                             cx,
@@ -6718,7 +6730,7 @@ impl GitPanel {
 
         let repo_path = repo.read(cx).work_directory_abs_path.display().to_string();
         let queue_value = repo.read(cx).job_debug_queue().to_debug_value();
-        let title = format!("Git Job Queue: {repo_path}");
+        let title = format!("Git 作业队列：{repo_path}");
 
         let json_language = self.project.read(cx).languages().language_for_name("JSON");
         let project = self.project.clone();
@@ -6790,7 +6802,7 @@ impl GitPanel {
     {
         if let Ok(Some(workspace)) = weak_this.update(cx, |this, _cx| this.workspace.upgrade()) {
             workspace.update(cx, |workspace, cx| {
-                workspace.show_error(format!("Failed to generate commit message: {err}"), cx);
+                workspace.show_error(format!("生成提交信息失败：{err}"), cx);
             });
         }
     }
@@ -6845,14 +6857,14 @@ impl GitPanel {
                         // output of a push command, we'll simply dispatch the
                         // generic `CreatePullRequest` action when the toast
                         // button is pressed.
-                        this.action("Create Pull Request", move |window, cx| {
+                        this.action("创建拉取请求", move |window, cx| {
                             window
                                 .dispatch_action(Box::new(zed_actions::git::CreatePullRequest), cx);
                         })
                     }
                     (Toast, false) => this,
                     (ToastWithLog { output }, false) => {
-                        this.action("View Log", move |window, cx| {
+                        this.action("查看日志", move |window, cx| {
                             let output = output.clone();
                             let output =
                                 format!("stdout:\n{}\nstderr:\n{}", output.stdout, output.stderr);
@@ -6953,7 +6965,7 @@ impl GitPanel {
             .trigger_with_tooltip(
                 IconButton::new("view-options-menu-trigger", IconName::Filter)
                     .icon_size(IconSize::Small),
-                Tooltip::text("View Options"),
+                Tooltip::text("视图选项"),
             )
             .menu(move |window, cx| {
                 Some(git_panel_view_options_menu(
@@ -6984,14 +6996,14 @@ impl GitPanel {
                             .icon_color(Color::Error)
                             .icon_size(IconSize::Small)
                             .style(ButtonStyle::Tinted(TintColor::Error))
-                            .tooltip(Tooltip::text("Cancel Commit Message Generation"))
+                            .tooltip(Tooltip::text("取消生成提交信息"))
                             .on_click(cx.listener(|this, _event, _window, cx| {
                                 this.generate_commit_message_task.take();
                                 cx.notify();
                             })),
                     )
                     .child(
-                        Label::new("Generating Commit…")
+                        Label::new("正在生成提交信息…")
                             .size(LabelSize::Small)
                             .color(Color::Muted),
                     )
@@ -7027,10 +7039,10 @@ impl GitPanel {
         } else {
             button.tooltip(move |_window, cx| {
                 if !can_commit {
-                    Tooltip::simple("No Changes to Commit", cx)
+                    Tooltip::simple("没有可提交的更改", cx)
                 } else {
                     Tooltip::for_action_in(
-                        "Generate Commit Message",
+                        "生成提交信息",
                         &git::GenerateCommitMessage,
                         &editor_focus_handle,
                         cx,
@@ -7057,9 +7069,9 @@ impl GitPanel {
         let potential_co_authors = self.potential_co_authors(cx);
 
         let (tooltip_label, icon) = if self.add_coauthors {
-            ("Remove co-authored-by", IconName::Person)
+            ("移除 co-authored-by", IconName::Person)
         } else {
-            ("Add co-authored-by", IconName::UserCheck)
+            ("添加 co-authored-by", IconName::UserCheck)
         };
 
         if potential_co_authors.is_empty() {
@@ -7126,7 +7138,7 @@ impl GitPanel {
                             .context(list_focus_handle.clone())
                             .when(has_previous_commit, |this| {
                                 this.toggleable_entry(
-                                    "Amend",
+                                    "修补",
                                     amend,
                                     IconPosition::Start,
                                     Some(Box::new(Amend)),
@@ -7143,14 +7155,14 @@ impl GitPanel {
                                 )
                             })
                             .toggleable_entry(
-                                "Signoff",
+                                "签署",
                                 signoff,
                                 IconPosition::Start,
                                 Some(Box::new(Signoff)),
                                 move |window, cx| window.dispatch_action(Box::new(Signoff), cx),
                             )
                             .item(
-                                ContextMenuEntry::new("Skip Hooks")
+                                ContextMenuEntry::new("跳过钩子")
                                     .toggleable(IconPosition::Start, skip_hooks)
                                     .action(Box::new(SkipHooks))
                                     .handler(move |window, cx| {
@@ -7176,17 +7188,17 @@ impl GitPanel {
 
     pub fn configure_commit_button(&self, cx: &mut Context<Self>) -> (bool, &'static str) {
         if self.generate_commit_message_task.is_some() {
-            (false, "Generating commit message...")
+            (false, "正在生成提交信息...")
         } else if self.has_unstaged_conflicts() {
-            (false, "You must resolve conflicts before committing")
+            (false, "提交前必须先解决冲突")
         } else if !self.has_staged_changes() && !self.has_tracked_changes() && !self.amend_pending {
-            (false, "No changes to commit")
+            (false, "没有可提交的更改")
         } else if self.pending_commit.is_some() {
-            (false, "Commit in progress")
+            (false, "正在提交")
         } else if !self.has_commit_message(cx) {
-            (false, "No commit message")
+            (false, "没有提交信息")
         } else if !self.has_write_access(cx) {
-            (false, "You do not have write access to this project")
+            (false, "你没有此项目的写入权限")
         } else {
             (true, self.commit_button_title())
         }
@@ -7195,16 +7207,16 @@ impl GitPanel {
     pub fn commit_button_title(&self) -> &'static str {
         if self.amend_pending {
             if self.has_staged_changes() {
-                "Amend"
+                "修补"
             } else if self.has_tracked_changes() {
-                "Amend Tracked"
+                "修补已跟踪的更改"
             } else {
-                "Amend"
+                "修补"
             }
         } else if self.has_staged_changes() {
-            "Commit"
+            "提交"
         } else {
-            "Commit Tracked"
+            "提交已跟踪的更改"
         }
     }
 
@@ -7320,9 +7332,9 @@ impl GitPanel {
 
     fn render_git_changes_actions_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (text, action, stage, tooltip) = if self.primary_changes_action_stages() {
-            ("Stage All", StageAll.boxed_clone(), true, "git add --all")
+            ("全部暂存", StageAll.boxed_clone(), true, "git add --all")
         } else {
-            ("Unstage All", UnstageAll.boxed_clone(), false, "git reset")
+            ("全部取消暂存", UnstageAll.boxed_clone(), false, "git reset")
         };
 
         SplitButton::new(
@@ -7396,7 +7408,7 @@ impl GitPanel {
                                                 .color(Color::Muted),
                                         )
                                         .child(
-                                            Label::new("View Diff")
+                                            Label::new("查看差异")
                                                 .size(LabelSize::Small)
                                                 .color(Color::Muted),
                                         )
@@ -7410,14 +7422,9 @@ impl GitPanel {
                                 )
                                 .tooltip(move |_window, cx| {
                                     if is_branch_mode {
-                                        Tooltip::simple("View Branch Diff", cx)
+                                        Tooltip::simple("查看分支差异", cx)
                                     } else {
-                                        Tooltip::for_action_in(
-                                            "View Diff",
-                                            &Diff,
-                                            &focus_handle,
-                                            cx,
-                                        )
+                                        Tooltip::for_action_in("查看差异", &Diff, &focus_handle, cx)
                                     }
                                 })
                                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -7515,7 +7522,7 @@ impl GitPanel {
                     .tooltip({
                         move |_window, cx| {
                             Tooltip::for_action_in(
-                                "Open Commit Modal",
+                                "打开提交窗口",
                                 &git::ExpandCommitEditor,
                                 &editor_focus_handle,
                                 cx,
@@ -7530,9 +7537,9 @@ impl GitPanel {
             )
             .child({
                 let (icon, label) = if self.commit_editor_layout.is_expanded() {
-                    (IconName::Minimize, "Collapse Commit Editor")
+                    (IconName::Minimize, "折叠提交编辑器")
                 } else {
-                    (IconName::Maximize, "Expand Commit Editor")
+                    (IconName::Maximize, "展开提交编辑器")
                 };
                 let focus_handle = self.list_focus_handle.clone();
 
@@ -7560,9 +7567,9 @@ impl GitPanel {
         let collapsed = self.commit_editor_layout.is_collapsed();
         let toggle_commit_editor_button = {
             let (icon, label) = if collapsed {
-                (IconName::ChevronUp, "Show Commit Editor")
+                (IconName::ChevronUp, "显示提交编辑器")
             } else {
-                (IconName::ChevronDown, "Hide Commit Editor")
+                (IconName::ChevronDown, "隐藏提交编辑器")
             };
             let focus_handle = self.list_focus_handle.clone();
 
@@ -7602,7 +7609,7 @@ impl GitPanel {
                         )
                         .child(
                             Label::new(format!(
-                                "Commit message title exceeds {max_title_length}-character limit."
+                                "提交信息标题超过 {max_title_length} 个字符的限制。"
                             ))
                             .size(LabelSize::Small),
                         ),
@@ -7766,13 +7773,13 @@ impl GitPanel {
                     .overflow_hidden()
                     .max_w(relative(0.85))
                     .child(
-                        Label::new("This will update your most recent commit.")
+                        Label::new("这将更新你最近的一次提交。")
                             .size(LabelSize::Small)
                             .truncate(),
                     ),
             )
             .child(
-                Button::new("cancel", "Cancel")
+                Button::new("cancel", "取消")
                     .label_size(LabelSize::Small)
                     .layer(ElevationIndex::ModalSurface)
                     .on_click(cx.listener(|this, _, _, cx| this.set_amend_pending(false, cx))),
@@ -7848,7 +7855,7 @@ impl GitPanel {
                                     .icon_size(IconSize::Small)
                                     .tooltip(move |_window, cx| {
                                         Tooltip::with_meta(
-                                            "Uncommit",
+                                            "撤销提交",
                                             Some(&git::Uncommit),
                                             if has_unstaged {
                                                 "git reset HEAD^ --soft"
@@ -7869,11 +7876,7 @@ impl GitPanel {
                             IconButton::new("git-graph-button", IconName::GitGraph)
                                 .icon_size(IconSize::Small)
                                 .tooltip(|_window, cx| {
-                                    Tooltip::for_action(
-                                        "Open Git Graph",
-                                        &crate::git_graph::Open,
-                                        cx,
-                                    )
+                                    Tooltip::for_action("打开 Git 图", &crate::git_graph::Open, cx)
                                 })
                                 .on_click(|_, window, cx| {
                                     window.dispatch_action(crate::git_graph::Open.boxed_clone(), cx)
@@ -7926,7 +7929,7 @@ impl GitPanel {
                     )
                 })
                 .tooltip(Tooltip::for_action_title_in(
-                    format!("Toggle {} Tab", label),
+                    format!("切换{}标签页", label),
                     tooltip_action.as_ref(),
                     &focus_handle,
                 ))
@@ -7943,7 +7946,7 @@ impl GitPanel {
                 ElementId::Name("changes-tab".into()),
                 active_tab == GitPanelTab::Changes,
                 true,
-                "Changes".into(),
+                "更改".into(),
                 GitPanelTab::Changes,
                 ActivateChangesTab.boxed_clone(),
             ))
@@ -7956,7 +7959,7 @@ impl GitPanel {
                 ElementId::Name("history-tab".into()),
                 active_tab != GitPanelTab::Changes,
                 false,
-                "History".into(),
+                "历史".into(),
                 GitPanelTab::History,
                 ActivateHistoryTab.boxed_clone(),
             ))
@@ -7973,23 +7976,19 @@ impl GitPanel {
             .map(|this| {
                 let has_repo = self.active_repository.is_some();
                 match &self.commit_history {
-                    _ if !has_repo => {
-                        this.child(Self::render_history_placeholder("No repository found"))
+                    _ if !has_repo => this.child(Self::render_history_placeholder("未找到仓库")),
+                    CommitHistory::Error(_) => {
+                        this.child(Self::render_history_placeholder("加载提交历史失败"))
                     }
-                    CommitHistory::Error(_) => this.child(Self::render_history_placeholder(
-                        "Failed to load commit history",
-                    )),
                     CommitHistory::Loading => {
-                        this.child(Self::render_history_placeholder("Loading Commit History…"))
+                        this.child(Self::render_history_placeholder("正在加载提交历史…"))
                     }
                     CommitHistory::Loaded(entries) if entries.is_empty() => {
-                        this.child(Self::render_history_placeholder("No commits yet"))
+                        this.child(Self::render_history_placeholder("还没有提交"))
                     }
                     CommitHistory::Loaded(_) => match self.render_commit_history(window, cx) {
                         Some(history) => this.child(history),
-                        None => {
-                            this.child(Self::render_history_placeholder("Failed to load commits"))
-                        }
+                        None => this.child(Self::render_history_placeholder("加载提交失败")),
                     },
                 }
             })
@@ -8362,7 +8361,7 @@ impl GitPanel {
                                             Some(data.author_email.clone()),
                                             Some(data.commit_timestamp),
                                         ),
-                                        None => ("Loading…".into(), "".into(), None, None),
+                                        None => ("正在加载…".into(), "".into(), None, None),
                                     };
 
                                     let formatted_time: SharedString = timestamp
@@ -8543,7 +8542,7 @@ impl GitPanel {
                                             this.tooltip(move |_, cx| {
                                                 let description = if is_unpushed {
                                                     SharedString::from(format!(
-                                                        "Contains Unpushed Changes — {}",
+                                                        "包含未推送的更改 — {}",
                                                         short_sha.clone(),
                                                     ))
                                                 } else {
@@ -8551,7 +8550,7 @@ impl GitPanel {
                                                 };
 
                                                 Tooltip::with_meta(
-                                                    "View Commit Diff",
+                                                    "查看提交差异",
                                                     None,
                                                     description,
                                                     cx,
@@ -8636,10 +8635,10 @@ impl GitPanel {
         v_flex()
             .gap_1()
             .items_center()
-            .child(Label::new("No changes to commit").color(Color::Muted))
+            .child(Label::new("没有可提交的更改").color(Color::Muted))
             .when(show_branch_diff, |this| {
                 this.child(
-                    Button::new("view_branch_diff", "View Branch Diff")
+                    Button::new("view_branch_diff", "查看分支差异")
                         .label_size(LabelSize::Small)
                         .style(ButtonStyle::Outlined)
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -8654,7 +8653,7 @@ impl GitPanel {
         v_flex()
             .px_4()
             .gap_1()
-            .child(Label::new("Failed to open the repository").color(Color::Muted))
+            .child(Label::new("打开仓库失败").color(Color::Muted))
             .child(
                 Label::new(error.clone())
                     .size(LabelSize::Small)
@@ -8673,9 +8672,7 @@ impl GitPanel {
         });
 
         let message = format!(
-            "Detected dubious ownership in repository at {}. \
-            This happens when the .git/ directory is not owned by the current user. \
-            If you want to learn more about safe directories, visit git's documentation.",
+            "检测到位于 {} 的仓库所有权可疑。当 .git/ 目录的所有者不是当前用户时会发生这种情况。如需详细了解安全目录，请查看 git 文档。",
             directory.display()
         );
 
@@ -8688,7 +8685,7 @@ impl GitPanel {
                         .flex_wrap()
                         .gap_1()
                         .child(
-                            Button::new("trust_directory", "Trust Directory")
+                            Button::new("trust_directory", "信任目录")
                             .label_size(LabelSize::Small)
                             .layer(ElevationIndex::ModalSurface)
                             .style(ButtonStyle::Filled)
@@ -8702,7 +8699,7 @@ impl GitPanel {
                             )
                     )
                     .child(
-                        Button::new("learn_more", "Learn More")
+                        Button::new("learn_more", "了解更多")
                             .label_size(LabelSize::Small)
                             .style(ButtonStyle::Outlined)
                             .end_icon(Icon::new(IconName::ArrowUpRight).size(IconSize::Small).color(Color::Muted))
@@ -8723,10 +8720,10 @@ impl GitPanel {
             v_flex()
                 .gap_1()
                 .items_center()
-                .child(Label::new("No Git Repositories").color(Color::Muted))
+                .child(Label::new("没有 Git 仓库").color(Color::Muted))
                 .when(has_directory_worktree, |this| {
                     this.child(
-                        Button::new("initialize_repository", "Initialize Repository")
+                        Button::new("initialize_repository", "初始化仓库")
                             .label_size(LabelSize::Small)
                             .style(ButtonStyle::Outlined)
                             .tooltip(Tooltip::for_action_title_in(
@@ -8745,7 +8742,7 @@ impl GitPanel {
         } else if worktree_count == 0 {
             let focus_handle = self.focus_handle.clone();
             ProjectEmptyState::new(
-                "Git Panel",
+                "Git 面板",
                 focus_handle.clone(),
                 KeyBinding::for_action_in(&workspace::Open::default(), &focus_handle, cx),
             )
@@ -9077,11 +9074,11 @@ impl GitPanel {
                             .ok();
                     });
                 let tooltip_label = if all_conflicts_resolved {
-                    Some("All conflicts marked as resolved")
+                    Some("所有冲突均已标记为已解决")
                 } else {
                     match stage_intent {
-                        StageIntent::Stage => Some("Stage All"),
-                        StageIntent::Unstage => Some("Unstage All"),
+                        StageIntent::Stage => Some("全部暂存"),
+                        StageIntent::Unstage => Some("全部取消暂存"),
                         StageIntent::Toggle => None,
                     }
                 };
@@ -9104,9 +9101,9 @@ impl GitPanel {
 
     fn render_empty_section(&self, section: Section) -> AnyElement {
         let message = match section {
-            Section::Staged => "No staged changes yet",
-            Section::Unstaged => "No unstaged changes",
-            _ => "No changes",
+            Section::Staged => "还没有已暂存的更改",
+            Section::Unstaged => "没有未暂存的更改",
+            _ => "没有更改",
         };
         h_flex()
             .h(self.list_item_height())
@@ -9151,29 +9148,33 @@ impl GitPanel {
         // being affected.
         // As such, we need to ensure we show the correct label, depending on
         // the actual `file_count`.
-        let file_label = if file_count == 1 { "File" } else { "Files" };
+        let file_label = if file_count == 1 { "文件" } else { "文件" };
 
         let stage_title = match (target_kind, will_unstage) {
-            (SelectionTargetKind::Directory, true) => "Unstage Folder",
-            (SelectionTargetKind::Directory, false) => "Stage Folder",
-            (SelectionTargetKind::File, true) => "Unstage File",
-            (SelectionTargetKind::File, false) => "Stage File",
-            (SelectionTargetKind::Multiple, true) => &format!("Unstage {file_count} {file_label}"),
-            (SelectionTargetKind::Multiple, false) => &format!("Stage {file_count} {file_label}"),
+            (SelectionTargetKind::Directory, true) => "取消暂存文件夹",
+            (SelectionTargetKind::Directory, false) => "暂存文件夹",
+            (SelectionTargetKind::File, true) => "取消暂存文件",
+            (SelectionTargetKind::File, false) => "暂存文件",
+            (SelectionTargetKind::Multiple, true) => {
+                &format!("取消暂存 {file_count} 个{file_label}")
+            }
+            (SelectionTargetKind::Multiple, false) => &format!("暂存 {file_count} 个{file_label}"),
         };
 
         let restore_title = match (target_kind, all_trashed, all_deleted) {
-            (SelectionTargetKind::Directory, true, _) => "Trash Folder",
-            (SelectionTargetKind::Directory, false, _) => "Discard Changes",
-            (SelectionTargetKind::File, true, _) => "Trash File",
-            (SelectionTargetKind::File, _, true) => "Restore File",
-            (SelectionTargetKind::File, _, _) => "Discard Changes",
-            (SelectionTargetKind::Multiple, true, _) => &format!("Trash {file_count} {file_label}"),
+            (SelectionTargetKind::Directory, true, _) => "将文件夹移到废纸篓",
+            (SelectionTargetKind::Directory, false, _) => "丢弃更改",
+            (SelectionTargetKind::File, true, _) => "将文件移到废纸篓",
+            (SelectionTargetKind::File, _, true) => "还原文件",
+            (SelectionTargetKind::File, _, _) => "丢弃更改",
+            (SelectionTargetKind::Multiple, true, _) => {
+                &format!("将 {file_count} 个{file_label}移到废纸篓")
+            }
             (SelectionTargetKind::Multiple, _, true) => {
-                &format!("Restore {file_count} {file_label}")
+                &format!("还原 {file_count} 个{file_label}")
             }
             (SelectionTargetKind::Multiple, _, _) => {
-                &format!("Discard Changes to {file_count} {file_label}")
+                &format!("丢弃对 {file_count} 个{file_label}的更改")
             }
         };
         let is_bulk = matches!(target_kind, SelectionTargetKind::Multiple);
@@ -9188,8 +9189,8 @@ impl GitPanel {
                 .action(stage_title, ToggleStaged.boxed_clone())
                 .action(restore_title, RestoreFile::default().boxed_clone())
                 .separator()
-                .action("Unstaged Changes", ViewUnstagedChanges.boxed_clone())
-                .action("Staged Changes", ViewStagedChanges.boxed_clone())
+                .action("未暂存的更改", ViewUnstagedChanges.boxed_clone())
+                .action("已暂存的更改", ViewStagedChanges.boxed_clone())
                 .separator()
                 .action(titles.copy_path, CopyPath.boxed_clone())
                 .action(titles.copy_relative_path, CopyRelativePath.boxed_clone())
@@ -9197,18 +9198,18 @@ impl GitPanel {
                 .action_disabled_when(
                     !all_created,
                     if is_bulk && plural {
-                        "Add Files to .gitignore"
+                        "将文件添加到 .gitignore"
                     } else {
-                        "Add to .gitignore"
+                        "添加到 .gitignore"
                     },
                     git::AddToGitignore.boxed_clone(),
                 )
                 .action_disabled_when(
                     !all_created,
                     if is_bulk && plural {
-                        "Add Files to .git/info/exclude"
+                        "将文件添加到 .git/info/exclude"
                     } else {
-                        "Add to .git/info/exclude"
+                        "添加到 .git/info/exclude"
                     },
                     git::AddToGitInfoExclude.boxed_clone(),
                 )
@@ -9613,7 +9614,7 @@ impl GitPanel {
                                 })
                                 .tooltip(move |_window, cx| {
                                     if resolved_conflict {
-                                        Tooltip::simple("Conflict marked as resolved", cx)
+                                        Tooltip::simple("冲突已标记为已解决", cx)
                                     } else {
                                         let action = stage_intent.label(|| stage_status);
                                         Tooltip::for_action(action, &ToggleStaged, cx)
@@ -9824,10 +9825,10 @@ impl GitPanel {
                                 })
                                 .tooltip(move |_window, cx| {
                                     if resolved_conflict {
-                                        Tooltip::simple("Conflicts marked as resolved", cx)
+                                        Tooltip::simple("冲突已标记为已解决", cx)
                                     } else {
                                         let action = stage_intent.label(|| stage_status);
-                                        Tooltip::simple(format!("{action} Folder"), cx)
+                                        Tooltip::simple(format!("{action}文件夹"), cx)
                                     }
                                 }),
                         ),
@@ -10118,17 +10119,15 @@ impl GenerateCommitMessageConfigurationTooltip {
 impl Render for GenerateCommitMessageConfigurationTooltip {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let description = match self {
-            Self::ConfigureProvider => "Configure an LLM provider to generate commit messages.",
-            Self::SavedModelUnavailable => {
-                "Your saved model is unavailable. Choose another model in the Agent panel."
-            }
+            Self::ConfigureProvider => "配置 LLM 提供商以生成提交信息。",
+            Self::SavedModelUnavailable => "已保存的模型不可用。请在智能体面板中选择其他模型。",
         };
         ui::tooltip_container(cx, move |container, _cx| {
             container.gap_1p5().child(Label::new(description)).child(
                 h_flex()
                     .gap_1()
                     .child(
-                        Button::new("configure-commit-message-provider", "Configure Provider")
+                        Button::new("configure-commit-message-provider", "配置提供商")
                             .style(ButtonStyle::Filled)
                             .layer(ElevationIndex::ModalSurface)
                             .label_size(LabelSize::Small)
@@ -10144,7 +10143,7 @@ impl Render for GenerateCommitMessageConfigurationTooltip {
                             }),
                     )
                     .child(
-                        Button::new("llm-provider-docs", "See Docs")
+                        Button::new("llm-provider-docs", "查看文档")
                             .style(ButtonStyle::OutlinedGhost)
                             .end_icon(
                                 Icon::new(IconName::ArrowUpRight)
@@ -10434,7 +10433,7 @@ impl Panel for GitPanel {
     }
 
     fn icon_tooltip(&self, _window: &Window, _cx: &App) -> Option<&'static str> {
-        Some("Git Panel")
+        Some("Git 面板")
     }
 
     fn icon_label(&self, _: &Window, cx: &App) -> Option<String> {
@@ -10652,7 +10651,7 @@ impl RenderOnce for PanelRepoFooter {
                     if single_repo {
                         cx.new(|_| Empty).into()
                     } else {
-                        Tooltip::simple("Switch Active Repository", cx)
+                        Tooltip::simple("切换活动仓库", cx)
                     }
                 },
             )
@@ -10679,7 +10678,7 @@ impl RenderOnce for PanelRepoFooter {
             })
             .trigger_with_tooltip(
                 branch_selector_button,
-                Tooltip::for_action_title("Switch Branch", &zed_actions::git::Switch),
+                Tooltip::for_action_title("切换分支", &zed_actions::git::Switch),
             )
             .anchor(Anchor::BottomLeft)
             .offset(gpui::Point {

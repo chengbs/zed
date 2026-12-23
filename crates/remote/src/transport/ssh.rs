@@ -944,10 +944,8 @@ impl SshRemoteConnection {
                 let mut stderr = master_process.as_mut().stderr.take().unwrap();
                 stderr.read_to_end(&mut output).await?;
 
-                let error_message = format!(
-                    "failed to connect: {}",
-                    String::from_utf8_lossy(&output).trim()
-                );
+                let error_message =
+                    format!("连接失败：{}", String::from_utf8_lossy(&output).trim());
                 anyhow::bail!(error_message);
             }
 
@@ -1004,10 +1002,8 @@ impl SshRemoteConnection {
                 let mut stderr = master_process.as_mut().stderr.take().unwrap();
                 stderr.read_to_end(&mut output).await?;
 
-                let error_message = format!(
-                    "failed to connect: {}",
-                    String::from_utf8_lossy(&output).trim()
-                );
+                let error_message =
+                    format!("连接失败：{}", String::from_utf8_lossy(&output).trim());
                 anyhow::bail!(error_message);
             }
 

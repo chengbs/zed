@@ -304,7 +304,7 @@ pub async fn start_dev_container_with_config(
         Err(err @ DevContainerError::InitializeCommandFailed)
         | Err(err @ DevContainerError::MultipleMatchingContainers(_)) => Err(err),
         Err(err) => {
-            let message = format!("Failed with nested error: {:?}", err);
+            let message = format!("失败，嵌套错误：{:?}", err);
             Err(DevContainerError::DevContainerUpFailed(message))
         }
     }

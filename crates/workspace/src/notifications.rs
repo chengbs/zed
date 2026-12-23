@@ -346,8 +346,8 @@ impl Render for ResourceApprovalNotification {
         let show_details = self.expanded;
         let controls = h_flex().gap_2().flex_wrap().children(
             [
-                ("Allow", ResourcePermission::Allowed),
-                ("Deny", ResourcePermission::Denied),
+                ("允许", ResourcePermission::Allowed),
+                ("拒绝", ResourcePermission::Denied),
             ]
             .into_iter()
             .map(|(label, permission)| {
@@ -355,7 +355,7 @@ impl Render for ResourceApprovalNotification {
                     |remember| {
                         Button::new(
                             (label, usize::from(remember)),
-                            if remember { "Always" } else { label },
+                            if remember { "始终" } else { label },
                         )
                         .label_size(LabelSize::Small)
                         .when(!remember, |button| {
@@ -377,18 +377,18 @@ impl Render for ResourceApprovalNotification {
                         .when(remember, |button| {
                             let tooltip = match request {
                                 managed_resources::ResourcePermissionRequest::Manage { .. } => format!(
-                                    "{label} this operation for this resource from any requester."
+                                    "对此资源的这一操作{label}如此处理，不限请求来源。"
                                 ),
                                 managed_resources::ResourcePermissionRequest::ExecuteCommand { command, .. } => {
                                     use managed_resources::NpmCommandKind;
                                     let operations = match command.kind() {
-                                        NpmCommandKind::Install => "npm installs",
-                                        NpmCommandKind::LatestVersion => "npm registry version lookups",
-                                        NpmCommandKind::BinaryPath => "Node.js executable path lookups",
-                                        NpmCommandKind::Version => "bundled npm version checks (npm --version)",
-                                        NpmCommandKind::Run => "other npm subcommands",
+                                        NpmCommandKind::Install => "npm 安装",
+                                        NpmCommandKind::LatestVersion => "npm 注册表版本查询",
+                                        NpmCommandKind::BinaryPath => "Node.js 可执行文件路径查询",
+                                        NpmCommandKind::Version => "内置 npm 版本检查（npm --version）",
+                                        NpmCommandKind::Run => "其他 npm 子命令",
                                     };
-                                    format!("{label} all {operations} through Zed, from any requester. Not limited to these packages or arguments, or to a specific Node/npm executable.")
+                                    format!("通过 Zed 执行的所有{operations}{label}如此处理，不限请求来源，也不限于这些软件包、参数或特定的 Node/npm 可执行文件。")
                                 }
                             };
                             button.tooltip(Tooltip::text(tooltip))
@@ -428,7 +428,7 @@ impl Render for ResourceApprovalNotification {
                         h_flex()
                             .min_w_0()
                             .gap_1()
-                            .child(Label::new("Permission required").flex_shrink_0())
+                            .child(Label::new("需要权限").flex_shrink_0())
                             .when_some(entry.host.clone(), |this, host| {
                                 this.child(
                                     div()
@@ -458,7 +458,7 @@ impl Render for ResourceApprovalNotification {
                                     )
                                     .icon_size(IconSize::Small)
                                     .disabled(selected == 0)
-                                    .tooltip(Tooltip::text("Previous request"))
+                                    .tooltip(Tooltip::text("上一个请求"))
                                     .on_click(cx.listener(
                                         |this, _, _, cx| {
                                             this.select(this.selected.saturating_sub(1), cx)
@@ -472,7 +472,7 @@ impl Render for ResourceApprovalNotification {
                                         })
                                         .child(
                                             Label::new(format!(
-                                                "{} of {pending_count}",
+                                                "{} / {pending_count}",
                                                 selected + 1
                                             ))
                                             .size(LabelSize::Small)
@@ -486,7 +486,7 @@ impl Render for ResourceApprovalNotification {
                                     )
                                     .icon_size(IconSize::Small)
                                     .disabled(selected + 1 == pending_count)
-                                    .tooltip(Tooltip::text("Next request"))
+                                    .tooltip(Tooltip::text("下一个请求"))
                                     .on_click(cx.listener(
                                         |this, _, _, cx| this.select(this.selected + 1, cx),
                                     )),
@@ -495,7 +495,7 @@ impl Render for ResourceApprovalNotification {
                             .child(
                                 IconButton::new("dismiss-resource-approvals", IconName::Close)
                                     .icon_size(IconSize::Small)
-                                    .tooltip(Tooltip::text("Deny all pending requests"))
+                                    .tooltip(Tooltip::text("拒绝所有待处理请求"))
                                     .on_click(cx.listener(|this, _, _, cx| this.dismiss(cx))),
                             ),
                     ),
@@ -508,9 +508,9 @@ impl Render for ResourceApprovalNotification {
                         Button::new(
                             "permission-details",
                             if show_details {
-                                "Hide details"
+                                "隐藏详情"
                             } else {
-                                "Details"
+                                "详情"
                             },
                         )
                         .label_size(LabelSize::Small)
@@ -842,23 +842,23 @@ impl Render for LanguageServerPrompt {
                                             "copy-description",
                                             request.message.clone(),
                                         )
-                                        .tooltip_label("Copy Description"),
+                                        .tooltip_label("复制描述"),
                                     )
                                     .child(
                                         IconButton::new(close_id, close_icon)
                                             .tooltip(move |_window, cx| {
                                                 if suppress {
                                                     Tooltip::with_meta(
-                                                        "Suppress",
+                                                        "不再提示",
                                                         Some(&SuppressNotification),
-                                                        "Click to close",
+                                                        "点击关闭",
                                                         cx,
                                                     )
                                                 } else {
                                                     Tooltip::with_meta(
-                                                        "Close",
+                                                        "关闭",
                                                         Some(&menu::Cancel),
-                                                        "Suppress with shift-click",
+                                                        "按住 Shift 点击可不再提示",
                                                         cx,
                                                     )
                                                 }
@@ -1316,7 +1316,7 @@ pub mod simple_message_notification {
                     )
                     .icon_size(IconSize::XSmall)
                     .icon_color(Color::Muted),
-                    Tooltip::text("More Options"),
+                    Tooltip::text("更多选项"),
                 )
                 .menu(move |window, cx| {
                     let entries = entries.clone();
@@ -1527,7 +1527,7 @@ pub mod simple_message_notification {
                 .when_some(copy_text, |el, text| {
                     el.child(
                         CopyButton::new("copy-notification-message", text)
-                            .tooltip_label("Copy Message"),
+                            .tooltip_label("复制消息"),
                     )
                 })
                 .when(show_close_button, |el| {
@@ -1536,20 +1536,20 @@ pub mod simple_message_notification {
                             .tooltip(move |_window, cx| {
                                 if suppress {
                                     Tooltip::with_meta(
-                                        "Suppress",
+                                        "不再提示",
                                         Some(&SuppressNotification),
-                                        "Click to Close",
+                                        "点击关闭",
                                         cx,
                                     )
                                 } else if show_suppress_button {
                                     Tooltip::with_meta(
-                                        "Close",
+                                        "关闭",
                                         Some(&menu::Cancel),
-                                        "Shift-click to Suppress",
+                                        "按住 Shift 点击可不再提示",
                                         cx,
                                     )
                                 } else {
-                                    Tooltip::for_action("Close", &menu::Cancel, cx)
+                                    Tooltip::for_action("关闭", &menu::Cancel, cx)
                                 }
                             })
                             .on_click(cx.listener(move |_, _, _, cx| {
@@ -1744,16 +1744,16 @@ pub mod simple_message_notification {
             });
 
             let with_primary_action = cx.new(|cx| {
-                MessageNotification::new("A new version of Zed is available for download.", cx)
-                    .with_title("Update Available")
-                    .primary_message("Restart Now")
+                MessageNotification::new("Zed 有新版本可供下载。", cx)
+                    .with_title("有可用更新")
+                    .primary_message("立即重启")
                     .primary_icon(IconName::ArrowCircle)
             });
 
             let with_end_icon_action = cx.new(|cx| {
                 MessageNotification::new("Release notes for this version are available online.", cx)
-                    .with_title("What’s New")
-                    .primary_message("Read Release Notes")
+                    .with_title("新功能")
+                    .primary_message("阅读发行说明")
                     .primary_end_icon(IconName::ArrowUpRight)
             });
 
@@ -1767,7 +1767,7 @@ pub mod simple_message_notification {
                     found [\"editor::Apply\"].\n\
                     • In binding \"ctrl-shift-r\", action \"editor::Reload\" is not registered.";
                 MessageNotification::new(long_message, cx)
-                    .primary_message("Open Keymap File")
+                    .primary_message("打开键位映射文件")
                     .primary_icon(IconName::Settings)
             });
 
@@ -1854,7 +1854,7 @@ pub mod simple_message_notification {
                 }
                 fn primary_action(&self) -> ErrorAction {
                     ErrorAction::link(
-                        "See Docs",
+                        "查看文档",
                         "https://zed.dev/docs/linux#i-cant-open-any-files",
                     )
                 }
@@ -1871,7 +1871,7 @@ pub mod simple_message_notification {
                     ErrorSeverity::Critical
                 }
                 fn primary_action(&self) -> ErrorAction {
-                    ErrorAction::link("Update Zed", "https://zed.dev/releases")
+                    ErrorAction::link("更新 Zed", "https://zed.dev/releases")
                 }
                 fn secondary_action(&self) -> Option<ErrorAction> {
                     Some(ErrorAction::dismiss())
@@ -2103,7 +2103,7 @@ where
             Ok(value) => Some(value),
             Err(err) => {
                 log::error!("Showing error notification in workspace: {err:?}");
-                workspace.show_error(format!("Error: {err}"), cx);
+                workspace.show_error(format!("错误：{err}"), cx);
                 None
             }
         }
@@ -2118,7 +2118,7 @@ where
             Ok(value) => Some(value),
             Err(err) => {
                 log::error!("{err:?}");
-                let message = format!("Error: {err}");
+                let message = format!("错误：{err}");
                 workspace
                     .update(cx, |workspace, cx| workspace.show_error(message, cx))
                     .ok();
@@ -2131,7 +2131,7 @@ where
         match self {
             Ok(value) => Some(value),
             Err(err) => {
-                let message = format!("Error: {err}");
+                let message = format!("错误：{err}");
                 log::error!("Showing error notification in app: {message}");
                 show_app_notification(workspace_error_notification_id(), cx, {
                     move |cx| {
@@ -2218,7 +2218,13 @@ where
                         display.push('.');
                     }
                     let detail = f(err, window, cx).unwrap_or(display);
-                    window.prompt(PromptLevel::Critical, &msg, Some(&detail), &["OK"], cx)
+                    window.prompt(
+                        PromptLevel::Critical,
+                        &msg,
+                        Some(&detail),
+                        &[gpui::PromptButton::ok("确定")],
+                        cx,
+                    )
                 }) {
                     prompt.await.ok();
                 }

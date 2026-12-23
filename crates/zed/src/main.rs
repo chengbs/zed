@@ -101,7 +101,7 @@ fn build_application() -> Application {
 }
 
 fn files_not_created_on_launch(errors: HashMap<io::ErrorKind, Vec<&Path>>) {
-    let message = "Zed failed to launch";
+    let message = "Zed 启动失败";
     let error_details = errors
         .into_iter()
         .flat_map(|(kind, paths)| {
@@ -142,7 +142,7 @@ fn files_not_created_on_launch(errors: HashMap<io::ErrorKind, Vec<&Path>>) {
                                 gpui::PromptLevel::Critical,
                                 &message,
                                 Some(&error_details),
-                                &["Exit"],
+                                &[gpui::PromptButton::new("退出")],
                                 cx,
                             );
 
@@ -187,7 +187,7 @@ fn fail_to_open_window(e: anyhow::Error, _cx: &mut App) {
             proxy
                 .add_notification(
                     notification_id,
-                    Notification::new("Zed failed to launch")
+                    Notification::new("Zed 启动失败")
                         .body(Some(
                             format!(
                                 "{e:?}. See https://zed.dev/docs/linux for troubleshooting steps."
@@ -1446,12 +1446,9 @@ async fn repository_paths(fs: &dyn Fs, paths: &[PathBuf]) -> Vec<PathBuf> {
 
 fn restore_errors_message(error_count: usize) -> String {
     if error_count == 1 {
-        "Failed to restore 1 workspace. Check logs for details.".to_string()
+        "恢复 1 个工作区失败。详情请查看日志。".to_string()
     } else {
-        format!(
-            "Failed to restore {} workspaces. Check logs for details.",
-            error_count
-        )
+        format!("恢复 {} 个工作区失败。详情请查看日志。", error_count)
     }
 }
 

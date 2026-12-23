@@ -2443,7 +2443,7 @@ fn run_tool_permissions_visual_tests(
         .update(cx, |settings_window, window, cx| {
             settings_window.push_dynamic_sub_page(
                 "Terminal",
-                "Configure Tool Rules",
+                "配置工具规则",
                 None,
                 true,
                 settings_ui::pages::render_terminal_tool_config,
@@ -2879,16 +2879,16 @@ impl gpui::Render for ErrorWrappingTestView {
                 Callout::new()
                     .severity(Severity::Error)
                     .icon(IconName::XCircle)
-                    .title("An Error Happened")
+                    .title("发生错误")
                     .description(long_error_message)
-                    .actions_slot(Button::new("dismiss", "Dismiss").label_size(LabelSize::Small)),
+                    .actions_slot(Button::new("dismiss", "关闭").label_size(LabelSize::Small)),
             )
             .child(
                 Callout::new()
                     .severity(Severity::Error)
                     .icon(IconName::XCircle)
                     .title(long_error_message)
-                    .actions_slot(Button::new("retry", "Retry").label_size(LabelSize::Small)),
+                    .actions_slot(Button::new("retry", "重试").label_size(LabelSize::Small)),
             )
     }
 }

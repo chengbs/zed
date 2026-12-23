@@ -17,7 +17,7 @@ use util::ResultExt as _;
 use workspace::{AppState, Toast, Workspace, notifications::NotificationId};
 
 const COPILOT_SIGN_UP_URL: &str = "https://github.com/features/copilot";
-const ERROR_LABEL: &str = "Copilot Edit Predictions had issues starting. You can try reinstalling it and signing in again.";
+const ERROR_LABEL: &str = "Copilot 编辑预测启动时遇到问题。你可以尝试重新安装并再次登录。";
 
 struct CopilotStatusToast;
 
@@ -27,18 +27,18 @@ pub fn initiate_sign_in(copilot: Entity<Copilot>, window: &mut Window, cx: &mut 
 }
 
 pub fn initiate_sign_out(copilot: Entity<Copilot>, window: &mut Window, cx: &mut App) {
-    copilot_toast(Some("Signing out of Copilot Edit Predictions…"), window, cx);
+    copilot_toast(Some("正在退出 Copilot 编辑预测…"), window, cx);
 
     let sign_out_task = copilot.update(cx, |copilot, cx| copilot.sign_out(cx));
     window
         .spawn(cx, async move |cx| match sign_out_task.await {
-            Ok(()) => cx.update(|window, cx| {
-                copilot_toast(Some("Signed out of Copilot Edit Predictions"), window, cx)
-            }),
+            Ok(()) => {
+                cx.update(|window, cx| copilot_toast(Some("已退出 Copilot 编辑预测"), window, cx))
+            }
             Err(err) => cx.update(|window, cx| {
                 if let Some(workspace) = Workspace::for_window(window, cx) {
                     workspace.update(cx, |workspace, cx| {
-                        workspace.show_error(format!("Error: {err}"), cx);
+                        workspace.show_error(format!("错误：{err}"), cx);
                     })
                 } else {
                     log::error!("{:?}", err);
@@ -71,7 +71,7 @@ fn open_copilot_code_verification_window(copilot: &Entity<Copilot>, window: &Win
             is_resizable: false,
             is_movable: true,
             titlebar: Some(gpui::TitlebarOptions {
-                title: Some("Use GitHub Copilot in Zed".into()),
+                title: Some("在 Zed 中使用 GitHub Copilot".into()),
                 appears_transparent: true,
                 ..Default::default()
             }),
@@ -153,9 +153,9 @@ pub fn initiate_sign_in_impl(
         Status::Starting { task } => {
             copilot_toast(
                 Some(if is_reinstall {
-                    "Copilot Edit Predictions is reinstalling…"
+                    "正在重新安装 Copilot 编辑预测…"
                 } else {
-                    "Copilot Edit Predictions is starting…"
+                    "正在启动 Copilot 编辑预测…"
                 }),
                 window,
                 cx,
@@ -166,7 +166,7 @@ pub fn initiate_sign_in_impl(
                     task.await;
                     cx.update(|window, cx| match copilot.read(cx).status() {
                         Status::Authorized => {
-                            copilot_toast(Some("Copilot Edit Predictions has started."), window, cx)
+                            copilot_toast(Some("Copilot 编辑预测已启动。"), window, cx)
                         }
                         _ => {
                             copilot_toast(None, window, cx);
@@ -266,7 +266,7 @@ impl CopilotCodeVerification {
                     .p_1()
                     .justify_between()
                     .child(Label::new(data.user_code.clone()))
-                    .child(Label::new(if copied { "Copied!" } else { "Copy" })),
+                    .child(Label::new(if copied { "已复制！" } else { "复制" })),
             )
             .on_click({
                 let user_code = data.user_code.clone();
@@ -284,9 +284,9 @@ impl CopilotCodeVerification {
         cx: &mut Context<Self>,
     ) -> impl Element {
         let connect_button_label = if connect_clicked {
-            "Waiting for connection…"
+            "正在等待连接…"
         } else {
-            "Connect to GitHub"
+            "连接到 GitHub"
         };
 
         v_flex()
@@ -294,21 +294,10 @@ impl CopilotCodeVerification {
             .gap_2p5()
             .items_center()
             .text_center()
-            .child(
-                Headline::new("Use GitHub Copilot Edit Predictions in Zed")
-                    .size(HeadlineSize::Large),
-            )
-            .child(
-                Label::new(
-                    "Using Copilot edit predictions requires an active subscription on GitHub.",
-                )
-                .color(Color::Muted),
-            )
+            .child(Headline::new("在 Zed 中使用 GitHub Copilot 编辑预测").size(HeadlineSize::Large))
+            .child(Label::new("使用 Copilot 编辑预测需要有效的 GitHub 订阅。").color(Color::Muted))
             .child(Self::render_device_code(data, cx))
-            .child(
-                Label::new("Paste this code into GitHub after clicking the button below.")
-                    .color(Color::Muted),
-            )
+            .child(Label::new("点击下方按钮后，将此代码粘贴到 GitHub。").color(Color::Muted))
             .child(
                 v_flex()
                     .w_full()
@@ -368,7 +357,7 @@ impl CopilotCodeVerification {
                             }),
                     )
                     .child(
-                        Button::new("copilot-enable-cancel-button", "Cancel")
+                        Button::new("copilot-enable-cancel-button", "取消")
                             .full_width()
                             .size(ButtonSize::Medium)
                             .on_click(cx.listener(|_, _, _, cx| {
@@ -383,12 +372,10 @@ impl CopilotCodeVerification {
             .gap_2()
             .text_center()
             .justify_center()
-            .child(Headline::new("Copilot Edit Predictions Enabled!").size(HeadlineSize::Large))
+            .child(Headline::new("Copilot 编辑预测已启用！").size(HeadlineSize::Large))
+            .child(Label::new("一切就绪，可以使用 Copilot 编辑预测了。").color(Color::Muted))
             .child(
-                Label::new("You're all set to use Copilot edit predictions.").color(Color::Muted),
-            )
-            .child(
-                Button::new("copilot-enabled-done-button", "Done")
+                Button::new("copilot-enabled-done-button", "完成")
                     .full_width()
                     .style(ButtonStyle::Outlined)
                     .size(ButtonSize::Medium)
@@ -402,26 +389,25 @@ impl CopilotCodeVerification {
             .as_deref()
             .unwrap_or(COPILOT_SIGN_UP_URL)
             .to_owned();
-        let description = "Enable Copilot edit predictions by connecting your existing license once you have subscribed or renewed your subscription.";
+        let description = "订阅或续订后，连接现有许可即可启用 Copilot 编辑预测。";
 
         v_flex()
             .gap_2()
             .text_center()
             .justify_center()
             .child(
-                Headline::new("You must have an active GitHub Copilot subscription.")
-                    .size(HeadlineSize::Large),
+                Headline::new("你必须拥有有效的 GitHub Copilot 订阅。").size(HeadlineSize::Large),
             )
             .child(Label::new(description).color(Color::Warning))
             .child(
-                Button::new("copilot-subscribe-button", "Subscribe on GitHub")
+                Button::new("copilot-subscribe-button", "在 GitHub 上订阅")
                     .full_width()
                     .style(ButtonStyle::Outlined)
                     .size(ButtonSize::Medium)
                     .on_click(move |_, _, cx| cx.open_url(&sign_up_url)),
             )
             .child(
-                Button::new("copilot-subscribe-cancel-button", "Cancel")
+                Button::new("copilot-subscribe-cancel-button", "取消")
                     .full_width()
                     .size(ButtonSize::Medium)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(DismissEvent))),
@@ -433,12 +419,12 @@ impl CopilotCodeVerification {
             .gap_2()
             .text_center()
             .justify_center()
-            .child(Headline::new("An Error Happened").size(HeadlineSize::Large))
+            .child(Headline::new("发生错误").size(HeadlineSize::Large))
             .child(Label::new(ERROR_LABEL).color(Color::Muted))
             .child(
                 Button::new(
                     "copilot-subscribe-button",
-                    "Reinstall Copilot Edit Predictions and Sign In",
+                    "重新安装 Copilot 编辑预测并登录",
                 )
                 .full_width()
                 .style(ButtonStyle::Outlined)
@@ -594,7 +580,7 @@ impl CopilotChatCodeVerification {
                     .p_1()
                     .justify_between()
                     .child(Label::new(user_code.clone()))
-                    .child(Label::new(if copied { "Copied!" } else { "Copy" })),
+                    .child(Label::new(if copied { "已复制！" } else { "复制" })),
             )
             .on_click(move |_, window, cx| {
                 cx.write_to_clipboard(ClipboardItem::new_string(user_code.clone()));
@@ -608,9 +594,9 @@ impl CopilotChatCodeVerification {
         cx: &mut Context<Self>,
     ) -> impl Element {
         let connect_button_label = if connect_clicked {
-            "Waiting for connection…"
+            "正在等待连接…"
         } else {
-            "Connect to GitHub"
+            "连接到 GitHub"
         };
 
         v_flex()
@@ -618,16 +604,10 @@ impl CopilotChatCodeVerification {
             .gap_2p5()
             .items_center()
             .text_center()
-            .child(Headline::new("Use GitHub Copilot Chat in Zed").size(HeadlineSize::Large))
-            .child(
-                Label::new("Using Copilot Chat requires an active subscription on GitHub.")
-                    .color(Color::Muted),
-            )
+            .child(Headline::new("在 Zed 中使用 GitHub Copilot Chat").size(HeadlineSize::Large))
+            .child(Label::new("使用 Copilot Chat 需要有效的 GitHub 订阅。").color(Color::Muted))
             .child(Self::render_device_code(&device_flow.user_code, cx))
-            .child(
-                Label::new("Paste this code into GitHub after clicking the button below.")
-                    .color(Color::Muted),
-            )
+            .child(Label::new("点击下方按钮后，将此代码粘贴到 GitHub。").color(Color::Muted))
             .child(
                 v_flex()
                     .w_full()
@@ -646,7 +626,7 @@ impl CopilotChatCodeVerification {
                             }),
                     )
                     .child(
-                        Button::new("copilot-chat-enable-cancel-button", "Cancel")
+                        Button::new("copilot-chat-enable-cancel-button", "取消")
                             .full_width()
                             .size(ButtonSize::Medium)
                             .on_click(cx.listener(|_, _, _, cx| {
@@ -661,10 +641,10 @@ impl CopilotChatCodeVerification {
             .gap_2()
             .text_center()
             .justify_center()
-            .child(Headline::new("Copilot Chat Enabled!").size(HeadlineSize::Large))
-            .child(Label::new("You're all set to use Copilot Chat.").color(Color::Muted))
+            .child(Headline::new("Copilot Chat 已启用！").size(HeadlineSize::Large))
+            .child(Label::new("一切就绪，可以使用 Copilot Chat 了。").color(Color::Muted))
             .child(
-                Button::new("copilot-chat-enabled-done-button", "Done")
+                Button::new("copilot-chat-enabled-done-button", "完成")
                     .full_width()
                     .style(ButtonStyle::Outlined)
                     .size(ButtonSize::Medium)
@@ -677,10 +657,10 @@ impl CopilotChatCodeVerification {
             .gap_2()
             .text_center()
             .justify_center()
-            .child(Headline::new("An Error Happened").size(HeadlineSize::Large))
+            .child(Headline::new("发生错误").size(HeadlineSize::Large))
             .child(Label::new(message.to_owned()).color(Color::Muted))
             .child(
-                Button::new("copilot-chat-error-cancel-button", "Cancel")
+                Button::new("copilot-chat-error-cancel-button", "取消")
                     .full_width()
                     .style(ButtonStyle::Outlined)
                     .size(ButtonSize::Medium)
@@ -867,14 +847,14 @@ impl ConfigurationView {
 
     fn loading_message(&self) -> Option<SharedString> {
         let product = if self.edit_prediction {
-            "Copilot Edit Predictions"
+            "Copilot 编辑预测"
         } else {
             "Copilot Chat"
         };
         if self.is_starting() {
-            Some(format!("Starting {product}…").into())
+            Some(format!("正在启动 {product}…").into())
         } else if self.is_signing_in() {
-            Some(format!("Signing into {product}…").into())
+            Some(format!("正在登录 {product}…").into())
         } else {
             None
         }
@@ -900,9 +880,9 @@ impl ConfigurationView {
 
     fn render_sign_in_button(&self, edit_prediction: bool) -> impl IntoElement {
         let label = if edit_prediction {
-            "Sign in to GitHub"
+            "登录 GitHub"
         } else {
-            "Sign In"
+            "登录"
         };
 
         Button::new("sign_in", label)
@@ -930,9 +910,9 @@ impl ConfigurationView {
 
     fn render_reinstall_button(&self, edit_prediction: bool) -> impl IntoElement {
         let label = if edit_prediction {
-            "Reinstall and Sign in"
+            "重新安装并登录"
         } else {
-            "Reinstall Copilot and Sign in"
+            "重新安装 Copilot 并登录"
         };
 
         Button::new("reinstall_and_sign_in", label)
@@ -967,7 +947,7 @@ impl ConfigurationView {
                     v_flex()
                         .w_full()
                         .max_w_1_2()
-                        .child(Label::new("Authenticate To Use"))
+                        .child(Label::new("验证身份后使用"))
                         .child(
                             Label::new(description)
                                 .color(Color::Muted)
@@ -977,8 +957,8 @@ impl ConfigurationView {
                 .child(action)
         };
 
-        let start_label = "To use Copilot for edit predictions, you need to be logged in to GitHub. Note that your GitHub account must have an active Copilot subscription.".into();
-        let no_status_label = "Copilot Edit Predictions requires an active GitHub Copilot subscription. Please ensure Copilot Edit Predictions is configured and try again, or use a different edit predictions provider.".into();
+        let start_label = "要使用 Copilot 进行编辑预测，你需要登录 GitHub。请注意，你的 GitHub 账户必须拥有有效的 Copilot 订阅。".into();
+        let no_status_label = "Copilot 编辑预测需要有效的 GitHub Copilot 订阅。请确保已配置 Copilot 编辑预测后重试，或使用其他编辑预测提供商。".into();
 
         if let Some(msg) = self.loading_message() {
             container(
@@ -1008,8 +988,8 @@ impl ConfigurationView {
     }
 
     fn render_for_chat(&self) -> impl IntoElement {
-        let start_label = "To use Zed's agent with GitHub Copilot Chat, you need to be logged in to GitHub. Note that your GitHub account must have an active Copilot Chat subscription.";
-        let no_status_label = "Copilot Chat requires an active GitHub Copilot subscription. Please ensure Copilot Chat is configured and try again, or use a different LLM provider.";
+        let start_label = "要在 Zed 智能体中使用 GitHub Copilot Chat，你需要登录 GitHub。请注意，你的 GitHub 账户必须拥有有效的 Copilot Chat 订阅。";
+        let no_status_label = "Copilot Chat 需要有效的 GitHub Copilot 订阅。请确保已配置 Copilot Chat 后重试，或使用其他 LLM 提供商。";
 
         let (label, button) = if let Some(msg) = self.loading_message() {
             (
@@ -1018,7 +998,7 @@ impl ConfigurationView {
             )
         } else if self.is_error() {
             (
-                "Copilot Chat had an issue signing in. Please try again.",
+                "Copilot Chat 登录时遇到问题。请重试。",
                 self.render_sign_in_button(false).into_any_element(),
             )
         } else if self.has_no_status() {
@@ -1046,8 +1026,8 @@ impl Render for ConfigurationView {
         let edit_prediction = self.edit_prediction;
 
         if is_authenticated(cx) {
-            return ConfiguredApiCard::new("copilot-authorized", "Authorized")
-                .button_label("Sign Out")
+            return ConfiguredApiCard::new("copilot-authorized", "已授权")
+                .button_label("退出登录")
                 .on_click(move |_, window, cx| {
                     if edit_prediction {
                         if let Some(auth) = GlobalCopilotAuth::try_global(cx) {

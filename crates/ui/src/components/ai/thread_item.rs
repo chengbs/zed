@@ -634,7 +634,7 @@ impl RenderOnce for ThreadItem {
                                         .size(IconSize::Small)
                                         .color(Color::Error),
                                 )
-                                .child(Label::new("Thread has an Error"))
+                                .child(Label::new("会话出现错误"))
                                 .into_any_element(),
                         ),
                         AgentThreadStatus::WaitingForConfirmation => Some(
@@ -645,7 +645,7 @@ impl RenderOnce for ThreadItem {
                                         .size(IconSize::Small)
                                         .color(Color::Warning),
                                 )
-                                .child(Label::new("Waiting for Confirmation"))
+                                .child(Label::new("正在等待确认"))
                                 .into_any_element(),
                         ),
                         _ => None,

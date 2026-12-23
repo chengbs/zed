@@ -207,7 +207,7 @@ impl RenderOnce for TerminalToolHeader {
                                     .icon_color(Color::Error)
                                     .tooltip(move |_window, cx| {
                                         Tooltip::with_meta(
-                                            "Stop This Command",
+                                            "停止此命令",
                                             None,
                                             stop_description.clone(),
                                             cx,
@@ -237,7 +237,7 @@ impl RenderOnce for TerminalToolHeader {
                             .icon_size(IconSize::Small)
                             .icon_color(Color::Error)
                             .when_some(exit_code, |this, code| {
-                                this.tooltip(Tooltip::text(format!("Exited with code {code}")))
+                                this.tooltip(Tooltip::text(format!("已退出，代码为 {code}")))
                             }),
                     )
             })
@@ -254,7 +254,7 @@ impl RenderOnce for TerminalToolHeader {
                             Tooltip::with_meta(
                                 title.clone(),
                                 None,
-                                format!("{detail} Click to learn more about sandboxing."),
+                                format!("{detail}点击详细了解沙盒。"),
                                 cx,
                             )
                         })
@@ -351,7 +351,7 @@ impl Component for TerminalToolHeader {
         };
 
         let sandbox_warning = || TerminalSandboxWarning {
-            title: "Ran without sandbox".into(),
+            title: "未使用沙盒运行".into(),
             detail: "Unsandboxed execution is allowed for the rest of this thread.".into(),
             docs_url: "https://zed.dev/docs/ai/sandboxing".into(),
         };

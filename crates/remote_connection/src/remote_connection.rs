@@ -119,7 +119,7 @@ impl RemoteConnectionPrompt {
     pub fn confirm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some((_, tx)) = self.prompt.take() {
             self.prompt_cancellation_task.take();
-            self.status_message = Some("Connecting".into());
+            self.status_message = Some("正在连接".into());
 
             let pw = self.editor.text(cx);
             if let Ok(secure) = EncryptedPassword::try_from(pw.as_ref()) {
@@ -154,9 +154,9 @@ impl Render for RemoteConnectionPrompt {
         let is_password_prompt = self.is_password_prompt;
         let is_masked = self.is_masked;
         let (masked_password_icon, masked_password_tooltip) = if is_masked {
-            (IconName::Eye, "Toggle to Unmask Password")
+            (IconName::Eye, "显示密码")
         } else {
-            (IconName::EyeOff, "Toggle to Mask Password")
+            (IconName::EyeOff, "隐藏密码")
         };
 
         v_flex()
@@ -203,7 +203,7 @@ impl Render for RemoteConnectionPrompt {
                                     .color(Color::Muted),
                             )
                             .child(
-                                Label::new("Caps lock is on.")
+                                Label::new("大写锁定已开启。")
                                     .size(LabelSize::Small)
                                     .color(Color::Muted),
                             ),
@@ -405,7 +405,7 @@ impl Render for RemoteConnectionModal {
                         .inset(true)
                         .spacing(ui::ListItemSpacing::Sparse)
                         .start_slot(Icon::new(IconName::Close).color(Color::Muted))
-                        .child(Label::new("Cancel"))
+                        .child(Label::new("取消"))
                         .end_slot(
                             KeyBinding::for_action_in(&menu::Cancel, &self.focus_handle(cx), cx)
                                 .size(rems_from_px(12_f32)),

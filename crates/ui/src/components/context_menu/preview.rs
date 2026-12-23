@@ -163,7 +163,7 @@ impl MenuPreview {
         match this.example {
             Example::Standard => menu
                 .context(this.focus_handle.clone())
-                .header("Commands")
+                .header("命令")
                 .action("Dispatch preview action", Box::new(PreviewAction))
                 .item(
                     ContextMenuEntry::new("Disabled command")
@@ -187,7 +187,7 @@ impl MenuPreview {
                 .entry("Last command", None, Self::handler(preview, |_| {})),
             Example::Persistent => Self::filter_entries(menu, preview, cx),
             Example::Submenu => menu
-                .submenu_with_icon("Filters", IconName::Filter, {
+                .submenu_with_icon("筛选", IconName::Filter, {
                     let preview = preview.clone();
                     move |menu, _, cx| Self::filter_entries(menu, &preview, cx)
                 })
@@ -266,7 +266,7 @@ impl MenuPreview {
                                     .w_full()
                                     .gap_3()
                                     .justify_between()
-                                    .child(Label::new("Filters").color(if disabled {
+                                    .child(Label::new("筛选").color(if disabled {
                                         Color::Disabled
                                     } else {
                                         Color::Default
@@ -287,10 +287,10 @@ impl MenuPreview {
                     })
                     .entry("After filters", None, Self::handler(preview, |_| {}))
             }
-            Example::Nested => menu.submenu("Filters", {
+            Example::Nested => menu.submenu("筛选", {
                 let preview = preview.clone();
                 move |menu, _, _| {
-                    menu.submenu("Status", {
+                    menu.submenu("状态", {
                         let preview = preview.clone();
                         move |menu, _, cx| Self::filter_entries(menu, &preview, cx)
                     })
