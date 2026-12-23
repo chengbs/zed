@@ -1691,17 +1691,17 @@ fn validate_number_value(
         .parse::<f64>()
         .map_err(|_| SharedString::from(format!("{title} 必须是数字")))?;
     if !parsed.is_finite() {
-        return Err(format!("{title} must be a finite number").into());
+        return Err(format!("{title} 必须是有限数字").into());
     }
     if let Some(minimum) = schema.minimum
         && parsed < minimum
     {
-        return Err(format!("{title} must be at least {minimum}").into());
+        return Err(format!("{title} 不能小于 {minimum}").into());
     }
     if let Some(maximum) = schema.maximum
         && parsed > maximum
     {
-        return Err(format!("{title} must be at most {maximum}").into());
+        return Err(format!("{title} 不能大于 {maximum}").into());
     }
 
     Ok(parsed)
@@ -1718,12 +1718,12 @@ fn validate_integer_value(
     if let Some(minimum) = schema.minimum
         && parsed < minimum
     {
-        return Err(format!("{title} must be at least {minimum}").into());
+        return Err(format!("{title} 不能小于 {minimum}").into());
     }
     if let Some(maximum) = schema.maximum
         && parsed > maximum
     {
-        return Err(format!("{title} must be at most {maximum}").into());
+        return Err(format!("{title} 不能大于 {maximum}").into());
     }
 
     Ok(parsed)
@@ -1740,13 +1740,13 @@ fn validate_string_value(
         .min_length
         .is_some_and(|min_length| length < min_length as usize)
     {
-        return Err(format!("{title} is too short").into());
+        return Err(format!("{title} 太短").into());
     }
     if schema
         .max_length
         .is_some_and(|max_length| length > max_length as usize)
     {
-        return Err(format!("{title} is too long").into());
+        return Err(format!("{title} 太长").into());
     }
 
     validate_string_pattern_and_format(title, schema, v1_pattern, value)
@@ -1761,7 +1761,7 @@ fn validate_single_select_value(
     if options.iter().any(|option| option.value.as_str() == value) {
         Ok(())
     } else {
-        Err(format!("{title} must be one of the provided options").into())
+        Err(format!("{title} 必须是所提供选项之一").into())
     }
 }
 
@@ -1785,7 +1785,7 @@ fn validate_string_pattern_and_format(
         return Err(format!("{title} 的校验模式无效").into());
     }
     if v1_pattern.is_some() && value.len() > MAX_ELICITATION_PATTERN_INPUT_BYTES {
-        return Err(format!("{title} is too long to validate safely").into());
+        return Err(format!("{title} 太长，无法安全校验").into());
     }
 
     let mut validation_schema = serde_json::Map::new();
@@ -1829,7 +1829,7 @@ fn validate_string_pattern_and_format(
             error.kind(),
             jsonschema::error::ValidationErrorKind::BacktrackLimitExceeded { .. }
         ) {
-            return Err(format!("{title} has a validation pattern that is too complex").into());
+            return Err(format!("{title} 的校验模式过于复杂").into());
         }
     } else {
         return Ok(());
@@ -1839,9 +1839,9 @@ fn validate_string_pattern_and_format(
         v1_pattern.is_some(),
         schema.format.as_ref().and_then(string_format_label),
     ) {
-        (true, Some(_)) => Err(format!("{title} does not match the requested constraints").into()),
-        (true, None) => Err(format!("{title} does not match the requested pattern").into()),
-        (false, Some(format)) => Err(format!("{title} must be {format}").into()),
+        (true, Some(_)) => Err(format!("{title} 不符合要求的约束").into()),
+        (true, None) => Err(format!("{title} 不符合要求的模式").into()),
+        (false, Some(format)) => Err(format!("{title} 必须是{format}").into()),
         (false, None) => Ok(()),
     }
 }

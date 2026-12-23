@@ -1007,12 +1007,12 @@ impl ToolPermissionContext {
             return acp_thread::PermissionOptions::Flat(vec![
                 acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("allow"),
-                    "Yes",
+                    "是",
                     acp_v2::PermissionOptionKind::AllowOnce,
                 ),
                 acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("deny"),
-                    "No",
+                    "否",
                     acp_v2::PermissionOptionKind::RejectOnce,
                 ),
             ]);
@@ -1023,12 +1023,12 @@ impl ToolPermissionContext {
             return acp_thread::PermissionOptions::Flat(vec![
                 acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("allow"),
-                    "Allow",
+                    "允许",
                     acp_v2::PermissionOptionKind::AllowOnce,
                 ),
                 acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("deny"),
-                    "Deny",
+                    "拒绝",
                     acp_v2::PermissionOptionKind::RejectOnce,
                 ),
             ]);
@@ -1052,12 +1052,12 @@ impl ToolPermissionContext {
                     choices.push(acp_thread::PermissionOptionChoice {
                         allow: acp_v2::PermissionOption::new(
                             acp_v2::PermissionOptionId::new(format!("always_allow:{}", tool_name)),
-                            format!("Always for {}", tool_name.replace('_', " ")),
+                            format!("始终适用于 {}", tool_name.replace('_', " ")),
                             acp_v2::PermissionOptionKind::AllowAlways,
                         ),
                         deny: acp_v2::PermissionOption::new(
                             acp_v2::PermissionOptionId::new(format!("always_deny:{}", tool_name)),
-                            format!("Always for {}", tool_name.replace('_', " ")),
+                            format!("始终适用于 {}", tool_name.replace('_', " ")),
                             acp_v2::PermissionOptionKind::RejectAlways,
                         ),
                         sub_patterns: vec![],
@@ -1065,12 +1065,12 @@ impl ToolPermissionContext {
                     choices.push(acp_thread::PermissionOptionChoice {
                         allow: acp_v2::PermissionOption::new(
                             acp_v2::PermissionOptionId::new("allow"),
-                            "Only this time",
+                            "仅此一次",
                             acp_v2::PermissionOptionKind::AllowOnce,
                         ),
                         deny: acp_v2::PermissionOption::new(
                             acp_v2::PermissionOptionId::new("deny"),
-                            "Only this time",
+                            "仅此一次",
                             acp_v2::PermissionOptionKind::RejectOnce,
                         ),
                         sub_patterns: vec![],
@@ -1151,7 +1151,7 @@ impl ToolPermissionContext {
 
         if shell_supports_always_allow {
             push_choice(
-                format!("Always for {}", tool_name.replace('_', " ")),
+                format!("始终适用于 {}", tool_name.replace('_', " ")),
                 format!("always_allow:{}", tool_name),
                 format!("always_deny:{}", tool_name),
                 acp_v2::PermissionOptionKind::AllowAlways,
@@ -1161,9 +1161,9 @@ impl ToolPermissionContext {
 
             if let (Some(pattern), Some(display)) = (pattern, pattern_display) {
                 let button_text = if tool_name == TerminalTool::NAME {
-                    format!("Always for `{}` commands", display)
+                    format!("始终适用于 `{}` 命令", display)
                 } else {
-                    format!("Always for `{}`", display)
+                    format!("始终适用于 `{}`", display)
                 };
                 push_choice(
                     button_text,
@@ -1177,7 +1177,7 @@ impl ToolPermissionContext {
         }
 
         push_choice(
-            "Only this time".to_string(),
+            "仅此一次".to_string(),
             "allow".to_string(),
             "deny".to_string(),
             acp_v2::PermissionOptionKind::AllowOnce,
@@ -6288,12 +6288,12 @@ impl ToolCallEventStream {
             acp_thread::PermissionOptionChoice {
                 allow: acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new(format!("always_allow_mcp:{tool_id}")),
-                    format!("Always for {display_name} MCP tool"),
+                    format!("始终适用于 {display_name} MCP 工具"),
                     acp_v2::PermissionOptionKind::AllowAlways,
                 ),
                 deny: acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new(format!("always_deny_mcp:{tool_id}")),
-                    format!("Always for {display_name} MCP tool"),
+                    format!("始终适用于 {display_name} MCP 工具"),
                     acp_v2::PermissionOptionKind::RejectAlways,
                 ),
                 sub_patterns: vec![],
@@ -6301,12 +6301,12 @@ impl ToolCallEventStream {
             acp_thread::PermissionOptionChoice {
                 allow: acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("allow"),
-                    "Only this time",
+                    "仅此一次",
                     acp_v2::PermissionOptionKind::AllowOnce,
                 ),
                 deny: acp_v2::PermissionOption::new(
                     acp_v2::PermissionOptionId::new("deny"),
-                    "Only this time",
+                    "仅此一次",
                     acp_v2::PermissionOptionKind::RejectOnce,
                 ),
                 sub_patterns: vec![],
@@ -6419,14 +6419,14 @@ impl ToolCallEventStream {
             reason,
         };
         let allow_thread_label = if self.is_subagent(cx) {
-            "Allow for this subagent"
+            "允许用于此子智能体"
         } else {
-            "Allow for this thread"
+            "允许用于此会话"
         };
         let options = acp_thread::PermissionOptions::Flat(vec![
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::AllowOnce.as_id()),
-                "Allow once",
+                "允许一次",
                 acp_v2::PermissionOptionKind::AllowOnce,
             ),
             acp_v2::PermissionOption::new(
@@ -6436,12 +6436,12 @@ impl ToolCallEventStream {
             ),
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::AllowAlways.as_id()),
-                "Allow always",
+                "始终允许",
                 acp_v2::PermissionOptionKind::AllowAlways,
             ),
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::Deny.as_id()),
-                "Deny",
+                "拒绝",
                 acp_v2::PermissionOptionKind::RejectOnce,
             ),
         ]);
@@ -6709,14 +6709,14 @@ impl ToolCallEventStream {
             docs_section,
         };
         let retry_label = if retries == 0 {
-            "Retry".to_string()
+            "重试".to_string()
         } else {
-            format!("Retry (attempt {retries})")
+            format!("重试（第 {retries} 次）")
         };
         let allow_thread_label = if self.is_subagent(cx) {
-            "Run without sandbox for this subagent"
+            "为此子智能体不使用沙盒运行"
         } else {
-            "Run without sandbox for this thread"
+            "在此会话中不使用沙盒运行"
         };
         let options = acp_thread::PermissionOptions::Flat(vec![
             // Retry isn't an allow/deny choice; the UI renders it with its own
@@ -6731,7 +6731,7 @@ impl ToolCallEventStream {
             ),
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::AllowOnce.as_id()),
-                "Run without sandbox once",
+                "不使用沙盒运行一次",
                 acp_v2::PermissionOptionKind::AllowOnce,
             ),
             acp_v2::PermissionOption::new(
@@ -6741,12 +6741,12 @@ impl ToolCallEventStream {
             ),
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::AllowAlways.as_id()),
-                "Always run without sandbox",
+                "始终不使用沙盒运行",
                 acp_v2::PermissionOptionKind::AllowAlways,
             ),
             acp_v2::PermissionOption::new(
                 acp_v2::PermissionOptionId::new(acp_thread::SandboxPermission::Deny.as_id()),
-                "Deny",
+                "拒绝",
                 acp_v2::PermissionOptionKind::RejectOnce,
             ),
         ]);

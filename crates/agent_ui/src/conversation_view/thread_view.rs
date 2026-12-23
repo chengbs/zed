@@ -11830,9 +11830,9 @@ impl ThreadView {
     ) -> Option<SharedString> {
         let tool_name = tool_name.filter(|name| !name.trim().is_empty());
         match (tool_name, interrupted_edit) {
-            (Some(name), true) => Some(format!("Interrupted Edit\nTool: {name}").into()),
-            (Some(name), false) => Some(format!("Tool: {name}").into()),
-            (None, true) => Some("Interrupted Edit".into()),
+            (Some(name), true) => Some(format!("已中断的编辑\n工具：{name}").into()),
+            (Some(name), false) => Some(format!("工具：{name}").into()),
+            (None, true) => Some("已中断的编辑".into()),
             (None, false) => None,
         }
     }

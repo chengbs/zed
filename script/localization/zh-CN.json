@@ -3263,6 +3263,35 @@
       "Removing {extension_id} extension…": "正在移除 {extension_id} 扩展…",
       "Directories outside of git repositories and deeper than the `file_scan_depth` setting will be indexed on demand.": "git 仓库之外且深度超过 `file_scan_depth` 设置的目录将按需索引。"
     },
+    "crates/agent/src/thread.rs": {
+      "Yes": "是",
+      "No": "否",
+      "Allow": "允许",
+      "Deny": "拒绝",
+      "Always for {}": "始终适用于 {}",
+      "Always for `{}` commands": "始终适用于 `{}` 命令",
+      "Always for `{}`": "始终适用于 `{}`",
+      "Always for {display_name} MCP tool": "始终适用于 {display_name} MCP 工具",
+      "Only this time": "仅此一次",
+      "Allow for this subagent": "允许用于此子智能体",
+      "Allow for this thread": "允许用于此会话",
+      "Allow once": "允许一次",
+      "Allow always": "始终允许",
+      "Run without sandbox once": "不使用沙盒运行一次",
+      "Always run without sandbox": "始终不使用沙盒运行",
+      "Retry": "重试",
+      "Retry (attempt {retries})": "重试（第 {retries} 次）",
+      "Run without sandbox for this subagent": "为此子智能体不使用沙盒运行",
+      "Run without sandbox for this thread": "在此会话中不使用沙盒运行"
+    },
+    "crates/agent/src/tools/tool_permissions.rs": {
+      "This file has unsaved changes. Do you want to save or discard them before the agent continues editing?": "此文件有未保存的更改。在智能体继续编辑之前，要保存还是丢弃这些更改？",
+      "This file has unsaved changes and the agent wants to overwrite it.": "此文件有未保存的更改，而智能体想要覆盖它。",
+      "Save": "保存",
+      "Discard": "丢弃",
+      "Overwrite": "覆盖",
+      "Cancel": "取消"
+    },
     "crates/agent_ui/src/agent_configuration/configure_context_server_modal.rs": {
       "Connecting Server…": "正在连接服务器…"
     },
@@ -3361,7 +3390,18 @@
       "an email address": "电子邮件地址",
       "a URI": "URI",
       "a date": "日期",
-      "a date and time": "日期和时间"
+      "a date and time": "日期和时间",
+      "{title} must be a finite number": "{title} 必须是有限数字",
+      "{title} must be at least {minimum}": "{title} 不能小于 {minimum}",
+      "{title} must be at most {maximum}": "{title} 不能大于 {maximum}",
+      "{title} is too short": "{title} 太短",
+      "{title} is too long": "{title} 太长",
+      "{title} must be one of the provided options": "{title} 必须是所提供选项之一",
+      "{title} is too long to validate safely": "{title} 太长，无法安全校验",
+      "{title} has a validation pattern that is too complex": "{title} 的校验模式过于复杂",
+      "{title} does not match the requested constraints": "{title} 不符合要求的约束",
+      "{title} does not match the requested pattern": "{title} 不符合要求的模式",
+      "{title} must be {format}": "{title} 必须是{format}"
     },
     "crates/agent_ui/src/conversation_view/subagent_card.rs": {
       "The subagent reached its token limit.": "子智能体已达到 token 上限。",
@@ -3456,7 +3496,10 @@
       "Output is {} long, and to avoid unexpected token usage, only {} was sent back to the agent.": "输出长度为 {}，为避免意外的 token 消耗，只有 {} 被发送回智能体。",
       "The model": "模型",
       "current directory": "当前目录",
-      "one folder": "一个文件夹"
+      "one folder": "一个文件夹",
+      "Interrupted Edit\nTool: {name}": "已中断的编辑\n工具：{name}",
+      "Tool: {name}": "工具：{name}",
+      "Interrupted Edit": "已中断的编辑"
     },
     "crates/agent_ui/src/entry_view_state.rs": {
       "Edit message － @ to include context": "编辑消息 － @ 添加上下文"

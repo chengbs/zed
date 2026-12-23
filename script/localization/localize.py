@@ -25,6 +25,7 @@ TRANSLATIONS = Path(__file__).resolve().parent / "zh-CN.json"
 
 EXCLUDED_CRATES = {
     # Text produced here is sent to models or to other processes, or isn't part of the app.
+    # Only strings listed for a specific file are translated.
     "acp_tools", "agent", "agent_servers", "cli", "collab", "component_preview",
     "edit_prediction_cli", "eval", "eval_cli", "eval_utils", "extension_cli", "install_cli_helper",
     "language_model", "language_model_core", "remote_server", "schema_generator", "storybook",
@@ -117,10 +118,16 @@ WORD = re.compile(r"[A-Za-z]{2,}")
 PLACEHOLDER = re.compile(r"\{\{|\}\}|\{[^{}]*\}")
 
 
-def source_files():
+def is_excluded(relative):
+    return relative.split("/")[1] in EXCLUDED_CRATES
+
+
+def source_files(translations):
     for path in sorted((ROOT / "crates").rglob("*.rs")):
         relative = path.relative_to(ROOT).as_posix()
-        if relative.split("/")[1] in EXCLUDED_CRATES or EXCLUDED_PATH.search(relative):
+        if EXCLUDED_PATH.search(relative):
+            continue
+        if is_excluded(relative) and relative not in translations.files:
             continue
         yield path, relative
 
@@ -168,7 +175,7 @@ class Translations:
                 and (literal.previous not in ("==", "!=", "|") or in_closure)
                 and not any(entry[1] in OPAQUE for entry in literal.context)
             )
-        return is_ui_literal(literal)
+        return not is_excluded(relative) and is_ui_literal(literal)
 
     def get(self, relative, value):
         return self.files.get(relative, {}).get(value) or self.shared.get(value)
@@ -208,7 +215,7 @@ def rewrite(source, relative, translations):
 
 def extract(translations):
     missing = {}
-    for path, relative in source_files():
+    for path, relative in source_files(translations):
         for literal in find_literals(path.read_text(encoding="utf-8")):
             if translations.is_candidate(relative, literal) and not translations.get(relative, literal.value):
                 missing.setdefault(literal.value, f"{relative}:{literal.line}")
@@ -218,7 +225,7 @@ def extract(translations):
 
 def apply(translations):
     total = 0
-    for path, relative in source_files():
+    for path, relative in source_files(translations):
         source = path.read_text(encoding="utf-8")
         rewritten, count = rewrite(source, relative, translations)
         if count:
